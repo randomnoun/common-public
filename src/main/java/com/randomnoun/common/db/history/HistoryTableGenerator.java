@@ -17,11 +17,13 @@ import javax.script.SimpleScriptContext;
 import javax.sql.DataSource;
 
 import org.apache.log4j.Logger;
+import org.graalvm.polyglot.HostAccess;
 
 import com.randomnoun.common.Text;
 import com.randomnoun.common.db.DatabaseReader;
 import com.randomnoun.common.db.dao.MysqlDatabaseReader;
 import com.randomnoun.common.db.to.SchemaTO;
+import com.randomnoun.common.jessop.JessopScriptEngine;
 
 /** This class will generate history table and triggers. 
  * 
@@ -118,6 +120,9 @@ public class HistoryTableGenerator {
 		ScriptEngine engine = new ScriptEngineManager().getEngineByName("jessop");
 		if (engine==null) { throw new IllegalStateException("Missing engine 'jessop'"); }
 		engine.put(ScriptEngine.FILENAME, jessopScriptFilename);
+		
+		// history tabl template is assumed safe
+		engine.put(JessopScriptEngine.JESSOP_GRAAL_HOST_ACCESS, HostAccess.ALL);
 		
 		ScriptContext sc = new SimpleScriptContext();
 		sc.setWriter(pw);

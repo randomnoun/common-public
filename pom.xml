@@ -1,265 +1,494 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-	<modelVersion>4.0.0</modelVersion>
-	
-    <parent>
-        <artifactId>parent-pom</artifactId>
-        <groupId>com.randomnoun.build</groupId>
-        <version>1.40</version>
-    </parent>
-	
-	<groupId>com.randomnoun.common</groupId>
-	<artifactId>common-public</artifactId>
-	<version>1.0.39-SNAPSHOT</version>
-	<packaging>jar</packaging>
-	
-	<name>randomnoun common classes</name>
-	<description>Common utility classes</description>
-	<url>https://github.com/randomnoun/common-public</url>
-	<inceptionYear>2013</inceptionYear>
-
-    <properties>
-        <jdk.version>25</jdk.version>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <org.springframework.version>6.2.17</org.springframework.version>
-    </properties>
-
+	<modelVersion>
+		4.0.0
+	</modelVersion>
+	<parent>
+		<artifactId>
+			parent-pom
+		</artifactId>
+		<groupId>
+			com.randomnoun.build
+		</groupId>
+		<version>
+			1.40
+		</version>
+	</parent>
+	<groupId>
+		com.randomnoun.common
+	</groupId>
+	<artifactId>
+		common-public
+	</artifactId>
+	<version>
+		1.0.39-SNAPSHOT
+	</version>
+	<packaging>
+		jar
+	</packaging>
+	<name>
+		randomnoun common classes
+	</name>
+	<description>
+		Common utility classes
+	</description>
+	<url>
+		https://github.com/randomnoun/common-public
+	</url>
+	<inceptionYear>
+		2013
+	</inceptionYear>
+	<properties>
+		<jdk.version>
+			25
+		</jdk.version>
+		<project.build.sourceEncoding>
+			UTF-8
+		</project.build.sourceEncoding>
+		<org.springframework.version>
+			6.2.17
+		</org.springframework.version>
+	</properties>
 	<dependencies>
 		<dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-            <scope>test</scope>
-            <version>4.13.2</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.logging.log4j</groupId>
-            <artifactId>log4j-core</artifactId>
-            <version>2.25.4</version>
-            <optional>true</optional>
-        </dependency>
-
-        <!-- keep the log4j 1 interfaces as some downstream projects still use log4j 1 appenders -->
-        <dependency>
-            <groupId>org.apache.logging.log4j</groupId>
-            <artifactId>log4j-1.2-api</artifactId>
-            <version>2.25.4</version>
-            <optional>true</optional>
-        </dependency>
-        
-		<dependency>
-       		<groupId>com.randomnoun.common</groupId>
-			<artifactId>jessop</artifactId>
-			<version>2.0.2</version>
-		</dependency>
-
-        <dependency>
-            <groupId>jakarta.servlet</groupId>
-            <artifactId>jakarta.servlet-api</artifactId>
-            <version>6.0.0</version><!-- tomcat 10.1 = servlet 6.0 -->
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>jakarta.servlet.jsp</groupId>
-            <artifactId>jakarta.servlet.jsp-api</artifactId>
-            <version>3.1.0</version><!-- tomcat 10.1 = jsp 3.1 -->
-            <scope>provided</scope>
-        </dependency>
-        
-        <dependency>
-		    <groupId>org.springframework</groupId>
-		    <artifactId>spring-core</artifactId>
-		    <version>${org.springframework.version}</version>
+			<groupId>
+				junit
+			</groupId>
+			<artifactId>
+				junit
+			</artifactId>
+			<scope>
+				test
+			</scope>
+			<version>
+				4.13.2
+			</version>
 		</dependency>
 		<dependency>
-		    <groupId>org.springframework</groupId>
-		    <artifactId>spring-context-support</artifactId>
-		    <version>${org.springframework.version}</version>
+			<groupId>
+				org.apache.logging.log4j
+			</groupId>
+			<artifactId>
+				log4j-core
+			</artifactId>
+			<version>
+				2.26.1
+			</version>
+			<optional>
+				true
+			</optional>
+		</dependency>
+		<!-- keep the log4j 1 interfaces as some downstream projects still use log4j 1 appenders -->
+		<dependency>
+			<groupId>
+				org.apache.logging.log4j
+			</groupId>
+			<artifactId>
+				log4j-1.2-api
+			</artifactId>
+			<version>
+				2.26.1
+			</version>
+			<optional>
+				true
+			</optional>
 		</dependency>
 		<dependency>
-		    <groupId>org.springframework</groupId>
-		    <artifactId>spring-tx</artifactId>
-		    <version>${org.springframework.version}</version>
+			<groupId>
+				com.randomnoun.common
+			</groupId>
+			<artifactId>
+				jessop
+			</artifactId>
+			<version>
+				2.1.1
+			</version>
 		</dependency>
 		<dependency>
-		    <groupId>org.springframework</groupId>
-		    <artifactId>spring-jdbc</artifactId>
-		    <version>${org.springframework.version}</version>
+			<groupId>
+				jakarta.servlet
+			</groupId>
+			<artifactId>
+				jakarta.servlet-api
+			</artifactId>
+			<version>
+				6.0.0
+			</version>
+			<!-- tomcat 10.1 = servlet 6.0 -->
+			<scope>
+				provided
+			</scope>
 		</dependency>
-		
-
 		<dependency>
-            <groupId>org.apache.httpcomponents</groupId>
-            <artifactId>httpclient</artifactId>
-            <version>4.5.14</version>
+			<groupId>
+				jakarta.servlet.jsp
+			</groupId>
+			<artifactId>
+				jakarta.servlet.jsp-api
+			</artifactId>
+			<version>
+				3.1.0
+			</version>
+			<!-- tomcat 10.1 = jsp 3.1 -->
+			<scope>
+				provided
+			</scope>
 		</dependency>
-
+		<dependency>
+			<groupId>
+				org.springframework
+			</groupId>
+			<artifactId>
+				spring-core
+			</artifactId>
+			<version>
+				${org.springframework.version}
+			</version>
+		</dependency>
+		<dependency>
+			<groupId>
+				org.springframework
+			</groupId>
+			<artifactId>
+				spring-context-support
+			</artifactId>
+			<version>
+				${org.springframework.version}
+			</version>
+		</dependency>
+		<dependency>
+			<groupId>
+				org.springframework
+			</groupId>
+			<artifactId>
+				spring-tx
+			</artifactId>
+			<version>
+				${org.springframework.version}
+			</version>
+		</dependency>
+		<dependency>
+			<groupId>
+				org.springframework
+			</groupId>
+			<artifactId>
+				spring-jdbc
+			</artifactId>
+			<version>
+				${org.springframework.version}
+			</version>
+		</dependency>
+		<dependency>
+			<groupId>
+				org.apache.httpcomponents
+			</groupId>
+			<artifactId>
+				httpclient
+			</artifactId>
+			<version>
+				4.5.14
+			</version>
+		</dependency>
 		<!-- used to be a sub-dep of struts, now required for Struct; @TODO remove -->
 		<dependency>
-			<groupId>commons-beanutils</groupId>
-  			<artifactId>commons-beanutils</artifactId>
-  			<version>1.11.0</version>
-  		</dependency>
-  
-		<dependency>
-			<groupId>org.json</groupId>
-			<artifactId>json</artifactId>
-			<version>20250517</version>
-			<scope>compile</scope>
-			<optional>true</optional>
+			<groupId>
+				commons-beanutils
+			</groupId>
+			<artifactId>
+				commons-beanutils
+			</artifactId>
+			<version>
+				1.11.0
+			</version>
 		</dependency>
-
 		<dependency>
-			<groupId>org.ccil.cowan.tagsoup</groupId>
-			<artifactId>tagsoup</artifactId>
-			<version>1.2.1</version><!-- TODO: move to jsoup -->
+			<groupId>
+				org.json
+			</groupId>
+			<artifactId>
+				json
+			</artifactId>
+			<version>
+				20250517
+			</version>
+			<scope>
+				compile
+			</scope>
+			<optional>
+				true
+			</optional>
 		</dependency>
-
 		<dependency>
-            <groupId>jakarta.mail</groupId>
-            <artifactId>jakarta.mail-api</artifactId>
-            <version>2.1.2</version> 
-      	</dependency>
-      	
-  	     <dependency>
-            <groupId>org.apache.lucene</groupId>
-            <artifactId>lucene-core</artifactId>
-            <version>6.1.0</version><!--  was 2.4.1 -->
-            <optional>true</optional>
-        </dependency>
-
-
-		<dependency>
-            <groupId>org.mariadb.jdbc</groupId>
-            <artifactId>mariadb-java-client</artifactId>
-            <version>3.5.7</version>
-			<scope>test</scope>
-        </dependency>
-		
-		<dependency>
-			<groupId>com.mchange</groupId>
-			<artifactId>c3p0</artifactId>
-			<version>0.12.0</version>
-			<optional>true</optional>
+			<groupId>
+				org.ccil.cowan.tagsoup
+			</groupId>
+			<artifactId>
+				tagsoup
+			</artifactId>
+			<version>
+				1.2.1
+			</version>
+			<!-- TODO: move to jsoup -->
 		</dependency>
-		
+		<dependency>
+			<groupId>
+				jakarta.mail
+			</groupId>
+			<artifactId>
+				jakarta.mail-api
+			</artifactId>
+			<version>
+				2.1.2
+			</version>
+		</dependency>
+		<dependency>
+			<groupId>
+				org.apache.lucene
+			</groupId>
+			<artifactId>
+				lucene-core
+			</artifactId>
+			<version>
+				6.1.0
+			</version>
+			<!--  was 2.4.1 -->
+			<optional>
+				true
+			</optional>
+		</dependency>
+		<dependency>
+			<groupId>
+				org.mariadb.jdbc
+			</groupId>
+			<artifactId>
+				mariadb-java-client
+			</artifactId>
+			<version>
+				3.5.7
+			</version>
+			<scope>
+				test
+			</scope>
+		</dependency>
+		<dependency>
+			<groupId>
+				com.mchange
+			</groupId>
+			<artifactId>
+				c3p0
+			</artifactId>
+			<version>
+				0.12.0
+			</version>
+			<optional>
+				true
+			</optional>
+		</dependency>
 	</dependencies>
-
-	
 	<scm>
-		<connection>scm:git:http://gitlab.dev.randomnoun/randomnoun/common-public.git</connection>
-		<developerConnection>scm:git:http://gitlab.dev.randomnoun/randomnoun/common-public.git</developerConnection>
-		<url>http://gitlab.dev.randomnoun/randomnoun/common-public</url>
-      <tag>HEAD</tag>
-  </scm>
-	
+		<connection>
+			scm:git:http://gitlab.dev.randomnoun/randomnoun/common-public.git
+		</connection>
+		<developerConnection>
+			scm:git:http://gitlab.dev.randomnoun/randomnoun/common-public.git
+		</developerConnection>
+		<url>
+			http://gitlab.dev.randomnoun/randomnoun/common-public
+		</url>
+		<tag>
+			HEAD
+		</tag>
+	</scm>
 	<build>
 		<plugins>
-            <plugin>
-			  <groupId>org.apache.maven.plugins</groupId>
-			  <artifactId>maven-compiler-plugin</artifactId>
-		      <configuration>
-		        <!-- Completely disable annotation processing -->
-				<proc>none</proc> <!-- see https://github.com/apache/logging-log4j2/discussions/3755 -->
-		      </configuration>
-			</plugin>
-
 			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>javacc-maven-plugin</artifactId>
-				<version>2.5</version>
+				<groupId>
+					org.apache.maven.plugins
+				</groupId>
+				<artifactId>
+					maven-compiler-plugin
+				</artifactId>
+				<configuration>
+					<!-- Completely disable annotation processing -->
+					<proc>
+						none
+					</proc>
+					<!-- see https://github.com/apache/logging-log4j2/discussions/3755 -->
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>
+					org.codehaus.mojo
+				</groupId>
+				<artifactId>
+					javacc-maven-plugin
+				</artifactId>
+				<version>
+					2.5
+				</version>
 				<executions>
 					<execution>
-						<id>jtb-javacc</id>
+						<id>
+							jtb-javacc
+						</id>
 						<goals>
-							<goal>jtb-javacc</goal>
+							<goal>
+								jtb-javacc
+							</goal>
 						</goals>
 						<configuration>
-							<nodePackageName>com.randomnoun.common.jexl.ast</nodePackageName>
-							<visitorPackageName>com.randomnoun.common.jexl.visitor</visitorPackageName>
-							<javadocFriendlyComments>true</javadocFriendlyComments>
-							<descriptiveFieldNames>true</descriptiveFieldNames>
-							<printer>true</printer>
+							<nodePackageName>
+								com.randomnoun.common.jexl.ast
+							</nodePackageName>
+							<visitorPackageName>
+								com.randomnoun.common.jexl.visitor
+							</visitorPackageName>
+							<javadocFriendlyComments>
+								true
+							</javadocFriendlyComments>
+							<descriptiveFieldNames>
+								true
+							</descriptiveFieldNames>
+							<printer>
+								true
+							</printer>
 						</configuration>
 					</execution>
 				</executions>
 			</plugin>
-			
 			<plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <version>3.3.0</version>
-                <configuration>
-                  <archive>
-                    <manifestEntries>
-                      <!-- auto module name 'common.public' fails as public is a reserved keyword in java -->
-                      <Automatic-Module-Name>com.randomnoun.common.public_lib</Automatic-Module-Name>
-                    </manifestEntries>
-                  </archive>
-                </configuration>
-              </plugin>
-			
-          	
+				<groupId>
+					org.apache.maven.plugins
+				</groupId>
+				<artifactId>
+					maven-jar-plugin
+				</artifactId>
+				<version>
+					3.3.0
+				</version>
+				<configuration>
+					<archive>
+						<manifestEntries>
+							<!-- auto module name 'common.public' fails as public is a reserved keyword in java -->
+							<Automatic-Module-Name>
+								com.randomnoun.common.public_lib
+							</Automatic-Module-Name>
+						</manifestEntries>
+					</archive>
+				</configuration>
+			</plugin>
 		</plugins>
-		
 		<pluginManagement>
-		  <plugins>
-		      <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-javadoc-plugin</artifactId>
-                <version>3.2.0</version>
-                <!-- 
+			<plugins>
+				<plugin>
+					<groupId>
+						org.apache.maven.plugins
+					</groupId>
+					<artifactId>
+						maven-javadoc-plugin
+					</artifactId>
+					<version>
+						3.2.0
+					</version>
+					<!-- 
                   this configuration is used during the javadoc:jar goal during the release
                   configuration for the reports is in the <reporting> section  
                 -->
-                <configuration>
-                    <additionalparam>-Xdoclint:none</additionalparam>
-                    <failOnError>false</failOnError>
-                    <sourcepath>src/main/java;target/generated-sources/javacc;target/generated-sources/jtb</sourcepath>
-                    <javadocDirectory>${project.basedir}/src/main/javadoc</javadocDirectory>
-                    <docfilessubdirs>true</docfilessubdirs>
-                    <author>true</author>
-                    <linksource>true</linksource>
-                </configuration>
-            </plugin>
-		      
-		  </plugins>
+					<configuration>
+						<additionalparam>
+							-Xdoclint:none
+						</additionalparam>
+						<failOnError>
+							false
+						</failOnError>
+						<sourcepath>
+							src/main/java;target/generated-sources/javacc;target/generated-sources/jtb
+						</sourcepath>
+						<javadocDirectory>
+							${project.basedir}/src/main/javadoc
+						</javadocDirectory>
+						<docfilessubdirs>
+							true
+						</docfilessubdirs>
+						<author>
+							true
+						</author>
+						<linksource>
+							true
+						</linksource>
+					</configuration>
+				</plugin>
+			</plugins>
 		</pluginManagement>
 	</build>
-	
 	<!-- don't remove, this doesn't inherit from parent pom any more -->
-    <licenses>
-        <license>
-            <name>Simplified BSD License</name>
-            <url>http://www.randomnoun.com/licences/bsd-simplified.txt</url>
-            <distribution>repo</distribution>
-            <comments>Simplified BSD License (BSD 2-clause license).</comments>
-        </license>
-    </licenses>
-    <organization>
-        <name>randomnoun</name>
-        <url>http://www.randomnoun.com</url>
-    </organization> 
-    <developers>
-        <developer>
-            <id>knoxg</id>
-            <name>Greg Knox</name>
-            <email>knoxg@randomnoun.com</email>
-            <organization>randomnoun</organization>
-            <organizationUrl>http://www.randomnoun.com</organizationUrl>
-            <timezone>+10</timezone>
-        </developer>
-    </developers>
-    
+	<licenses>
+		<license>
+			<name>
+				Simplified BSD License
+			</name>
+			<url>
+				http://www.randomnoun.com/licences/bsd-simplified.txt
+			</url>
+			<distribution>
+				repo
+			</distribution>
+			<comments>
+				Simplified BSD License (BSD 2-clause license).
+			</comments>
+		</license>
+	</licenses>
+	<organization>
+		<name>
+			randomnoun
+		</name>
+		<url>
+			http://www.randomnoun.com
+		</url>
+	</organization>
+	<developers>
+		<developer>
+			<id>
+				knoxg
+			</id>
+			<name>
+				Greg Knox
+			</name>
+			<email>
+				knoxg@randomnoun.com
+			</email>
+			<organization>
+				randomnoun
+			</organization>
+			<organizationUrl>
+				http://www.randomnoun.com
+			</organizationUrl>
+			<timezone>
+				+10
+			</timezone>
+		</developer>
+	</developers>
 	<distributionManagement>
 		<site>
-        	<id>gh-pages</id>
-        	<name>common-public website</name>
-	        <url>git:http://gitlab.dev.randomnoun/randomnoun/common-public.git?gh-pages#</url>
-    	</site>
-    	<repository>
-          <id>github-maven-pkg</id>
-          <name>gihub package repository</name>
-          <url>https://maven.pkg.github.com/randomnoun/common-public</url>
-        </repository>
+			<id>
+				gh-pages
+			</id>
+			<name>
+				common-public website
+			</name>
+			<url>
+				git:http://gitlab.dev.randomnoun/randomnoun/common-public.git?gh-pages#
+			</url>
+		</site>
+		<repository>
+			<id>
+				github-maven-pkg
+			</id>
+			<name>
+				gihub package repository
+			</name>
+			<url>
+				https://maven.pkg.github.com/randomnoun/common-public
+			</url>
+		</repository>
 	</distributionManagement>
-
 </project>
