@@ -20,7 +20,7 @@
 		common-public
 	</artifactId>
 	<version>
-		1.0.40
+		1.0.41-SNAPSHOT
 	</version>
 	<packaging>
 		jar
@@ -295,7 +295,7 @@
 			http://gitlab.dev.randomnoun/randomnoun/common-public
 		</url>
 		<tag>
-			common-public-1.0.40
+			HEAD
 		</tag>
 	</scm>
 	<build>
