@@ -1,3 +1,9 @@
+# 1.0.42
+
+## Updates
+
+* build fixes
+
 # 1.0.41
 
 ## Updates
