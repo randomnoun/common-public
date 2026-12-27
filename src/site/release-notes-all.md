@@ -1,12 +1,4 @@
-# 1.0.42
-
-## Updates
-
-* build fixes
-
-# 1.0.41
-
-## Updates
+# 1.0.43
 
 * upgrade to tomcat 11 ( servlet 6.1, jsp 4.0 ) and spring 7.0
 
