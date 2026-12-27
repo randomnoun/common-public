@@ -1,3 +1,16 @@
+# 1.0.41
+
+## Updates
+
+* upgrade to tomcat 11 ( servlet 6.1, jsp 4.0 ) and spring 7.0
+
+# 1.0.40
+
+## Updates
+
+* bump jessop 2.1.1, log4j 2.26.1
+* HistoryTableGenerator fix
+
 # 1.0.38
 
 ## Updates
