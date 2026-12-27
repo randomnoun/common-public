@@ -393,7 +393,7 @@ public class JdbcTemplateWithArguments extends JdbcTemplate {
 	public int[] batchUpdate(String sql, BatchPreparedStatementSetter pss) throws DataAccessException {
 		return jt.batchUpdate(sql, pss);
 	}
-	public int[] batchUpdate(String sql, List<Object[]> batchArgs) throws DataAccessException {
+	public int[] batchUpdate(String sql, List<? extends Object[]> batchArgs) throws DataAccessException {
 		return jt.batchUpdate(sql, batchArgs);
 	}
 	/* could supply a list of SqlWithArguments and assume the sql & types are identical for all, but 
@@ -402,7 +402,7 @@ public class JdbcTemplateWithArguments extends JdbcTemplate {
 		return jt.batchUpdate(sql, batchArgs, argTypes);
 	}
 	*/
-	public int[] batchUpdate(String sql, List<Object[]> batchArgs, int[] argTypes) throws DataAccessException {
+	public int[] batchUpdate(String sql, List<? extends Object[]> batchArgs, int[] argTypes) throws DataAccessException {
 		return jt.batchUpdate(sql, batchArgs, argTypes);
 	}
 	public <T> int[][] batchUpdate(String sql, Collection<T> batchArgs, int batchSize,
