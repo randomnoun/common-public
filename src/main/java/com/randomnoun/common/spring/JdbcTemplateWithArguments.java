@@ -3,10 +3,13 @@ package com.randomnoun.common.spring;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import javax.sql.DataSource;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.ArgumentTypePreparedStatementSetter;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.CallableStatementCallback;
 import org.springframework.jdbc.core.CallableStatementCreator;
@@ -418,6 +421,55 @@ public class JdbcTemplateWithArguments extends JdbcTemplate {
 	public Map<String, Object> call(CallableStatementCreator csc, List<SqlParameter> declaredParameters)
 			throws DataAccessException {
 		return jt.call(csc, declaredParameters);
+	}
+	
+	@Override
+	public <T> Stream<T> queryForStream(String sql, RowMapper<T> rowMapper) throws DataAccessException {
+		sql = getSelectFromSql(sql, rowMapper);
+		return jt.queryForStream(sql, rowMapper);
+	}
+
+	@Override
+	public <T> Stream<T> queryForStream(PreparedStatementCreator psc, @Nullable PreparedStatementSetter pss,
+			RowMapper<T> rowMapper) throws DataAccessException {
+		return jt.queryForStream(psc, pss, rowMapper);
+	}
+
+	@Override
+	public <T> Stream<T> queryForStream(PreparedStatementCreator psc, RowMapper<T> rowMapper)
+			throws DataAccessException {
+		return jt.queryForStream(psc, rowMapper);
+	}
+
+	@Override
+	public <T> Stream<T> queryForStream(String sql, @Nullable PreparedStatementSetter pss, RowMapper<T> rowMapper)
+			throws DataAccessException {
+		sql = getSelectFromSql(sql, rowMapper);
+		return jt.queryForStream(sql, pss, rowMapper);
+	}
+
+	@Override
+	public <T> Stream<T> queryForStream(String sql, RowMapper<T> rowMapper, @Nullable Object @Nullable... args)
+			throws DataAccessException {
+		sql = getSelectFromSql(sql, rowMapper);
+		return jt.queryForStream(sql, rowMapper, args);
+	}
+
+	/** Calls {@link JdbcTemplate#queryForStream(String, PreparedStatementSetter, RowMapper)}, 
+	 * with a {@link ArgumentTypePreparedStatementSetter} for the arguments ( there's no queryForStream method that takes args and argTypes ).
+	 * As with the other queryForStream methods, the stream needs to be closed by the caller. 
+	 * @see JdbcTemplate#queryForStream(String, PreparedStatementSetter, RowMapper) */ 
+	public <T> Stream<T> queryForStream(SqlWithArguments sqlWithArgs, RowMapper<T> rowMapper)
+			throws DataAccessException {
+		String sql = getSelectFromSql(sqlWithArgs.getSql(), rowMapper);
+		return jt.queryForStream(sql, 
+			new ArgumentTypePreparedStatementSetter(sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes()), rowMapper);
+	}
+
+	@Override
+	public int[] batchUpdate(PreparedStatementCreator psc, BatchPreparedStatementSetter pss,
+			KeyHolder generatedKeyHolder) throws DataAccessException {
+		return jt.batchUpdate(psc, pss, generatedKeyHolder);
 	}
 	
 }
