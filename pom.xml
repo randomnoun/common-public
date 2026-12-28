@@ -221,10 +221,5 @@
 			<name>common-public website</name>
 			<url>git:http://gitlab.dev.randomnoun/randomnoun/common-public.git?gh-pages#</url>
 		</site>
-		<repository>
-			<id>github-maven-pkg</id>
-			<name>gihub package repository</name>
-			<url>https://maven.pkg.github.com/randomnoun/common-public</url>
-		</repository>
 	</distributionManagement>
 </project>
