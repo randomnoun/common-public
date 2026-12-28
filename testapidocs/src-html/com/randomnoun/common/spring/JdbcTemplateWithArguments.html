@@ -16,424 +16,476 @@
 <span class="source-line-no">003</span><span id="line-3">import java.util.Collection;</span>
 <span class="source-line-no">004</span><span id="line-4">import java.util.List;</span>
 <span class="source-line-no">005</span><span id="line-5">import java.util.Map;</span>
-<span class="source-line-no">006</span><span id="line-6"></span>
-<span class="source-line-no">007</span><span id="line-7">import javax.sql.DataSource;</span>
-<span class="source-line-no">008</span><span id="line-8"></span>
-<span class="source-line-no">009</span><span id="line-9">import org.springframework.dao.DataAccessException;</span>
-<span class="source-line-no">010</span><span id="line-10">import org.springframework.jdbc.core.BatchPreparedStatementSetter;</span>
-<span class="source-line-no">011</span><span id="line-11">import org.springframework.jdbc.core.CallableStatementCallback;</span>
-<span class="source-line-no">012</span><span id="line-12">import org.springframework.jdbc.core.CallableStatementCreator;</span>
-<span class="source-line-no">013</span><span id="line-13">import org.springframework.jdbc.core.ConnectionCallback;</span>
-<span class="source-line-no">014</span><span id="line-14">import org.springframework.jdbc.core.JdbcTemplate;</span>
-<span class="source-line-no">015</span><span id="line-15">import org.springframework.jdbc.core.ParameterizedPreparedStatementSetter;</span>
-<span class="source-line-no">016</span><span id="line-16">import org.springframework.jdbc.core.PreparedStatementCallback;</span>
-<span class="source-line-no">017</span><span id="line-17">import org.springframework.jdbc.core.PreparedStatementCreator;</span>
-<span class="source-line-no">018</span><span id="line-18">import org.springframework.jdbc.core.PreparedStatementSetter;</span>
-<span class="source-line-no">019</span><span id="line-19">import org.springframework.jdbc.core.ResultSetExtractor;</span>
-<span class="source-line-no">020</span><span id="line-20">import org.springframework.jdbc.core.RowCallbackHandler;</span>
-<span class="source-line-no">021</span><span id="line-21">import org.springframework.jdbc.core.RowMapper;</span>
-<span class="source-line-no">022</span><span id="line-22">import org.springframework.jdbc.core.SqlParameter;</span>
-<span class="source-line-no">023</span><span id="line-23">import org.springframework.jdbc.core.StatementCallback;</span>
-<span class="source-line-no">024</span><span id="line-24">import org.springframework.jdbc.support.KeyHolder;</span>
-<span class="source-line-no">025</span><span id="line-25">import org.springframework.jdbc.support.SQLExceptionTranslator;</span>
-<span class="source-line-no">026</span><span id="line-26">import org.springframework.jdbc.support.rowset.SqlRowSet;</span>
-<span class="source-line-no">027</span><span id="line-27"></span>
-<span class="source-line-no">028</span><span id="line-28">import com.randomnoun.common.db.SqlWithArguments;</span>
-<span class="source-line-no">029</span><span id="line-29"></span>
-<span class="source-line-no">030</span><span id="line-30">/** A JdbcTemplate that can take SqlWithArguments objects as parameters.</span>
-<span class="source-line-no">031</span><span id="line-31"> * </span>
-<span class="source-line-no">032</span><span id="line-32"> * &lt;p&gt;This provides a bit of syntactic sugar so that you can write</span>
-<span class="source-line-no">033</span><span id="line-33"> * </span>
-<span class="source-line-no">034</span><span id="line-34"> * &lt;pre&gt;jt.update(sqlWithArgs);&lt;/pre&gt;</span>
-<span class="source-line-no">035</span><span id="line-35"> * </span>
-<span class="source-line-no">036</span><span id="line-36"> * instead of </span>
-<span class="source-line-no">037</span><span id="line-37"> *  </span>
-<span class="source-line-no">038</span><span id="line-38"> * &lt;pre&gt;jt.update(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes());&lt;/pre&gt;</span>
-<span class="source-line-no">039</span><span id="line-39"> * </span>
-<span class="source-line-no">040</span><span id="line-40"> * &lt;p&gt;All JdbcTemplate methods that take &lt;code&gt;String sql, Object[] args, int[] argTypes&lt;/code&gt;</span>
-<span class="source-line-no">041</span><span id="line-41"> * parameters have an additional SqlWithArguments equivalent.</span>
+<span class="source-line-no">006</span><span id="line-6">import java.util.stream.Stream;</span>
+<span class="source-line-no">007</span><span id="line-7"></span>
+<span class="source-line-no">008</span><span id="line-8">import javax.sql.DataSource;</span>
+<span class="source-line-no">009</span><span id="line-9"></span>
+<span class="source-line-no">010</span><span id="line-10">import org.jspecify.annotations.Nullable;</span>
+<span class="source-line-no">011</span><span id="line-11">import org.springframework.dao.DataAccessException;</span>
+<span class="source-line-no">012</span><span id="line-12">import org.springframework.jdbc.core.ArgumentTypePreparedStatementSetter;</span>
+<span class="source-line-no">013</span><span id="line-13">import org.springframework.jdbc.core.BatchPreparedStatementSetter;</span>
+<span class="source-line-no">014</span><span id="line-14">import org.springframework.jdbc.core.CallableStatementCallback;</span>
+<span class="source-line-no">015</span><span id="line-15">import org.springframework.jdbc.core.CallableStatementCreator;</span>
+<span class="source-line-no">016</span><span id="line-16">import org.springframework.jdbc.core.ConnectionCallback;</span>
+<span class="source-line-no">017</span><span id="line-17">import org.springframework.jdbc.core.JdbcTemplate;</span>
+<span class="source-line-no">018</span><span id="line-18">import org.springframework.jdbc.core.ParameterizedPreparedStatementSetter;</span>
+<span class="source-line-no">019</span><span id="line-19">import org.springframework.jdbc.core.PreparedStatementCallback;</span>
+<span class="source-line-no">020</span><span id="line-20">import org.springframework.jdbc.core.PreparedStatementCreator;</span>
+<span class="source-line-no">021</span><span id="line-21">import org.springframework.jdbc.core.PreparedStatementSetter;</span>
+<span class="source-line-no">022</span><span id="line-22">import org.springframework.jdbc.core.ResultSetExtractor;</span>
+<span class="source-line-no">023</span><span id="line-23">import org.springframework.jdbc.core.RowCallbackHandler;</span>
+<span class="source-line-no">024</span><span id="line-24">import org.springframework.jdbc.core.RowMapper;</span>
+<span class="source-line-no">025</span><span id="line-25">import org.springframework.jdbc.core.SqlParameter;</span>
+<span class="source-line-no">026</span><span id="line-26">import org.springframework.jdbc.core.StatementCallback;</span>
+<span class="source-line-no">027</span><span id="line-27">import org.springframework.jdbc.support.KeyHolder;</span>
+<span class="source-line-no">028</span><span id="line-28">import org.springframework.jdbc.support.SQLExceptionTranslator;</span>
+<span class="source-line-no">029</span><span id="line-29">import org.springframework.jdbc.support.rowset.SqlRowSet;</span>
+<span class="source-line-no">030</span><span id="line-30"></span>
+<span class="source-line-no">031</span><span id="line-31">import com.randomnoun.common.db.SqlWithArguments;</span>
+<span class="source-line-no">032</span><span id="line-32"></span>
+<span class="source-line-no">033</span><span id="line-33">/** A JdbcTemplate that can take SqlWithArguments objects as parameters.</span>
+<span class="source-line-no">034</span><span id="line-34"> * </span>
+<span class="source-line-no">035</span><span id="line-35"> * &lt;p&gt;This provides a bit of syntactic sugar so that you can write</span>
+<span class="source-line-no">036</span><span id="line-36"> * </span>
+<span class="source-line-no">037</span><span id="line-37"> * &lt;pre&gt;jt.update(sqlWithArgs);&lt;/pre&gt;</span>
+<span class="source-line-no">038</span><span id="line-38"> * </span>
+<span class="source-line-no">039</span><span id="line-39"> * instead of </span>
+<span class="source-line-no">040</span><span id="line-40"> *  </span>
+<span class="source-line-no">041</span><span id="line-41"> * &lt;pre&gt;jt.update(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes());&lt;/pre&gt;</span>
 <span class="source-line-no">042</span><span id="line-42"> * </span>
-<span class="source-line-no">043</span><span id="line-43"> * &lt;p&gt;This class will also recognise SelectFromResultSetExtractors and SelectFromRowMappers and will</span>
-<span class="source-line-no">044</span><span id="line-44"> * add the appropriate SELECTs and FROMs to the SQL before it is executed.</span>
+<span class="source-line-no">043</span><span id="line-43"> * &lt;p&gt;All JdbcTemplate methods that take &lt;code&gt;String sql, Object[] args, int[] argTypes&lt;/code&gt;</span>
+<span class="source-line-no">044</span><span id="line-44"> * parameters have an additional SqlWithArguments equivalent.</span>
 <span class="source-line-no">045</span><span id="line-45"> * </span>
-<span class="source-line-no">046</span><span id="line-46"> * @author knoxg</span>
-<span class="source-line-no">047</span><span id="line-47"> */</span>
-<span class="source-line-no">048</span><span id="line-48">public class JdbcTemplateWithArguments extends JdbcTemplate {</span>
-<span class="source-line-no">049</span><span id="line-49"></span>
-<span class="source-line-no">050</span><span id="line-50">        JdbcTemplate jt;</span>
-<span class="source-line-no">051</span><span id="line-51">        public JdbcTemplateWithArguments(JdbcTemplate jt) {</span>
-<span class="source-line-no">052</span><span id="line-52">                if (jt instanceof JdbcTemplateWithArguments) {</span>
-<span class="source-line-no">053</span><span id="line-53">                        throw new IllegalStateException("Cannot wrap a JdbcTemplateWithArguments with a JdbcTemplateWithArguments"); </span>
-<span class="source-line-no">054</span><span id="line-54">                }</span>
-<span class="source-line-no">055</span><span id="line-55">                this.jt = jt;</span>
-<span class="source-line-no">056</span><span id="line-56">        }</span>
-<span class="source-line-no">057</span><span id="line-57"></span>
-<span class="source-line-no">058</span><span id="line-58">        /** Adds 'SELECT' and 'FROM' clauses to the supplied SQL if the caller has also supplied a SelectFromResultSetExtractor */ </span>
-<span class="source-line-no">059</span><span id="line-59">        private &lt;T&gt; String getSelectFromSql(String sql, ResultSetExtractor&lt;T&gt; rse) {</span>
-<span class="source-line-no">060</span><span id="line-60">                if (rse instanceof SelectFromResultSetExtractor) {</span>
-<span class="source-line-no">061</span><span id="line-61">                        SelectFromResultSetExtractor&lt;T&gt; sfrse = (SelectFromResultSetExtractor&lt;T&gt;) rse;</span>
-<span class="source-line-no">062</span><span id="line-62">                        sql = "SELECT " + sfrse.getSelect() + " FROM " + sfrse.getFrom() + " " + sql;</span>
-<span class="source-line-no">063</span><span id="line-63">                }</span>
-<span class="source-line-no">064</span><span id="line-64">                return sql;</span>
-<span class="source-line-no">065</span><span id="line-65">        }</span>
-<span class="source-line-no">066</span><span id="line-66">        </span>
-<span class="source-line-no">067</span><span id="line-67">        /** Adds 'SELECT' and 'FROM' clauses to the supplied SQL if the caller has also supplied a SelectFromRowMapper */</span>
-<span class="source-line-no">068</span><span id="line-68">        private &lt;T&gt; String getSelectFromSql(String sql, RowMapper&lt;T&gt; rowMapper) {</span>
-<span class="source-line-no">069</span><span id="line-69">                if (rowMapper instanceof SelectFromRowMapper) {</span>
-<span class="source-line-no">070</span><span id="line-70">                        SelectFromRowMapper&lt;T&gt; sfRowMapper = (SelectFromRowMapper&lt;T&gt;) rowMapper;</span>
-<span class="source-line-no">071</span><span id="line-71">                        sql = "SELECT " + sfRowMapper.getSelect() + " FROM " + sfRowMapper.getFrom() + " " + sql;</span>
-<span class="source-line-no">072</span><span id="line-72">                }</span>
-<span class="source-line-no">073</span><span id="line-73">                return sql;</span>
-<span class="source-line-no">074</span><span id="line-74">        }</span>
-<span class="source-line-no">075</span><span id="line-75"></span>
-<span class="source-line-no">076</span><span id="line-76">        </span>
-<span class="source-line-no">077</span><span id="line-77">        public void setDataSource(DataSource dataSource) {</span>
-<span class="source-line-no">078</span><span id="line-78">                jt.setDataSource(dataSource);</span>
-<span class="source-line-no">079</span><span id="line-79">        }</span>
-<span class="source-line-no">080</span><span id="line-80">        public int hashCode() {</span>
-<span class="source-line-no">081</span><span id="line-81">                return jt.hashCode();</span>
+<span class="source-line-no">046</span><span id="line-46"> * &lt;p&gt;This class will also recognise SelectFromResultSetExtractors and SelectFromRowMappers and will</span>
+<span class="source-line-no">047</span><span id="line-47"> * add the appropriate SELECTs and FROMs to the SQL before it is executed.</span>
+<span class="source-line-no">048</span><span id="line-48"> * </span>
+<span class="source-line-no">049</span><span id="line-49"> * @author knoxg</span>
+<span class="source-line-no">050</span><span id="line-50"> */</span>
+<span class="source-line-no">051</span><span id="line-51">public class JdbcTemplateWithArguments extends JdbcTemplate {</span>
+<span class="source-line-no">052</span><span id="line-52"></span>
+<span class="source-line-no">053</span><span id="line-53">        JdbcTemplate jt;</span>
+<span class="source-line-no">054</span><span id="line-54">        public JdbcTemplateWithArguments(JdbcTemplate jt) {</span>
+<span class="source-line-no">055</span><span id="line-55">                if (jt instanceof JdbcTemplateWithArguments) {</span>
+<span class="source-line-no">056</span><span id="line-56">                        throw new IllegalStateException("Cannot wrap a JdbcTemplateWithArguments with a JdbcTemplateWithArguments"); </span>
+<span class="source-line-no">057</span><span id="line-57">                }</span>
+<span class="source-line-no">058</span><span id="line-58">                this.jt = jt;</span>
+<span class="source-line-no">059</span><span id="line-59">        }</span>
+<span class="source-line-no">060</span><span id="line-60"></span>
+<span class="source-line-no">061</span><span id="line-61">        /** Adds 'SELECT' and 'FROM' clauses to the supplied SQL if the caller has also supplied a SelectFromResultSetExtractor */ </span>
+<span class="source-line-no">062</span><span id="line-62">        private &lt;T&gt; String getSelectFromSql(String sql, ResultSetExtractor&lt;T&gt; rse) {</span>
+<span class="source-line-no">063</span><span id="line-63">                if (rse instanceof SelectFromResultSetExtractor) {</span>
+<span class="source-line-no">064</span><span id="line-64">                        SelectFromResultSetExtractor&lt;T&gt; sfrse = (SelectFromResultSetExtractor&lt;T&gt;) rse;</span>
+<span class="source-line-no">065</span><span id="line-65">                        sql = "SELECT " + sfrse.getSelect() + " FROM " + sfrse.getFrom() + " " + sql;</span>
+<span class="source-line-no">066</span><span id="line-66">                }</span>
+<span class="source-line-no">067</span><span id="line-67">                return sql;</span>
+<span class="source-line-no">068</span><span id="line-68">        }</span>
+<span class="source-line-no">069</span><span id="line-69">        </span>
+<span class="source-line-no">070</span><span id="line-70">        /** Adds 'SELECT' and 'FROM' clauses to the supplied SQL if the caller has also supplied a SelectFromRowMapper */</span>
+<span class="source-line-no">071</span><span id="line-71">        private &lt;T&gt; String getSelectFromSql(String sql, RowMapper&lt;T&gt; rowMapper) {</span>
+<span class="source-line-no">072</span><span id="line-72">                if (rowMapper instanceof SelectFromRowMapper) {</span>
+<span class="source-line-no">073</span><span id="line-73">                        SelectFromRowMapper&lt;T&gt; sfRowMapper = (SelectFromRowMapper&lt;T&gt;) rowMapper;</span>
+<span class="source-line-no">074</span><span id="line-74">                        sql = "SELECT " + sfRowMapper.getSelect() + " FROM " + sfRowMapper.getFrom() + " " + sql;</span>
+<span class="source-line-no">075</span><span id="line-75">                }</span>
+<span class="source-line-no">076</span><span id="line-76">                return sql;</span>
+<span class="source-line-no">077</span><span id="line-77">        }</span>
+<span class="source-line-no">078</span><span id="line-78"></span>
+<span class="source-line-no">079</span><span id="line-79">        </span>
+<span class="source-line-no">080</span><span id="line-80">        public void setDataSource(DataSource dataSource) {</span>
+<span class="source-line-no">081</span><span id="line-81">                jt.setDataSource(dataSource);</span>
 <span class="source-line-no">082</span><span id="line-82">        }</span>
-<span class="source-line-no">083</span><span id="line-83">        public DataSource getDataSource() {</span>
-<span class="source-line-no">084</span><span id="line-84">                return jt.getDataSource();</span>
+<span class="source-line-no">083</span><span id="line-83">        public int hashCode() {</span>
+<span class="source-line-no">084</span><span id="line-84">                return jt.hashCode();</span>
 <span class="source-line-no">085</span><span id="line-85">        }</span>
-<span class="source-line-no">086</span><span id="line-86">        public void setDatabaseProductName(String dbName) {</span>
-<span class="source-line-no">087</span><span id="line-87">                jt.setDatabaseProductName(dbName);</span>
+<span class="source-line-no">086</span><span id="line-86">        public DataSource getDataSource() {</span>
+<span class="source-line-no">087</span><span id="line-87">                return jt.getDataSource();</span>
 <span class="source-line-no">088</span><span id="line-88">        }</span>
-<span class="source-line-no">089</span><span id="line-89">        public void setExceptionTranslator(SQLExceptionTranslator exceptionTranslator) {</span>
-<span class="source-line-no">090</span><span id="line-90">                jt.setExceptionTranslator(exceptionTranslator);</span>
+<span class="source-line-no">089</span><span id="line-89">        public void setDatabaseProductName(String dbName) {</span>
+<span class="source-line-no">090</span><span id="line-90">                jt.setDatabaseProductName(dbName);</span>
 <span class="source-line-no">091</span><span id="line-91">        }</span>
-<span class="source-line-no">092</span><span id="line-92">        public SQLExceptionTranslator getExceptionTranslator() {</span>
-<span class="source-line-no">093</span><span id="line-93">                return jt.getExceptionTranslator();</span>
+<span class="source-line-no">092</span><span id="line-92">        public void setExceptionTranslator(SQLExceptionTranslator exceptionTranslator) {</span>
+<span class="source-line-no">093</span><span id="line-93">                jt.setExceptionTranslator(exceptionTranslator);</span>
 <span class="source-line-no">094</span><span id="line-94">        }</span>
-<span class="source-line-no">095</span><span id="line-95">        public boolean equals(Object obj) {</span>
-<span class="source-line-no">096</span><span id="line-96">                return jt.equals(obj);</span>
+<span class="source-line-no">095</span><span id="line-95">        public SQLExceptionTranslator getExceptionTranslator() {</span>
+<span class="source-line-no">096</span><span id="line-96">                return jt.getExceptionTranslator();</span>
 <span class="source-line-no">097</span><span id="line-97">        }</span>
-<span class="source-line-no">098</span><span id="line-98">        public void setLazyInit(boolean lazyInit) {</span>
-<span class="source-line-no">099</span><span id="line-99">                jt.setLazyInit(lazyInit);</span>
+<span class="source-line-no">098</span><span id="line-98">        public boolean equals(Object obj) {</span>
+<span class="source-line-no">099</span><span id="line-99">                return jt.equals(obj);</span>
 <span class="source-line-no">100</span><span id="line-100">        }</span>
-<span class="source-line-no">101</span><span id="line-101">        public boolean isLazyInit() {</span>
-<span class="source-line-no">102</span><span id="line-102">                return jt.isLazyInit();</span>
+<span class="source-line-no">101</span><span id="line-101">        public void setLazyInit(boolean lazyInit) {</span>
+<span class="source-line-no">102</span><span id="line-102">                jt.setLazyInit(lazyInit);</span>
 <span class="source-line-no">103</span><span id="line-103">        }</span>
-<span class="source-line-no">104</span><span id="line-104">        public void afterPropertiesSet() {</span>
-<span class="source-line-no">105</span><span id="line-105">                jt.afterPropertiesSet();</span>
+<span class="source-line-no">104</span><span id="line-104">        public boolean isLazyInit() {</span>
+<span class="source-line-no">105</span><span id="line-105">                return jt.isLazyInit();</span>
 <span class="source-line-no">106</span><span id="line-106">        }</span>
-<span class="source-line-no">107</span><span id="line-107">        public void setIgnoreWarnings(boolean ignoreWarnings) {</span>
-<span class="source-line-no">108</span><span id="line-108">                jt.setIgnoreWarnings(ignoreWarnings);</span>
+<span class="source-line-no">107</span><span id="line-107">        public void afterPropertiesSet() {</span>
+<span class="source-line-no">108</span><span id="line-108">                jt.afterPropertiesSet();</span>
 <span class="source-line-no">109</span><span id="line-109">        }</span>
-<span class="source-line-no">110</span><span id="line-110">        public boolean isIgnoreWarnings() {</span>
-<span class="source-line-no">111</span><span id="line-111">                return jt.isIgnoreWarnings();</span>
+<span class="source-line-no">110</span><span id="line-110">        public void setIgnoreWarnings(boolean ignoreWarnings) {</span>
+<span class="source-line-no">111</span><span id="line-111">                jt.setIgnoreWarnings(ignoreWarnings);</span>
 <span class="source-line-no">112</span><span id="line-112">        }</span>
-<span class="source-line-no">113</span><span id="line-113">        public void setFetchSize(int fetchSize) {</span>
-<span class="source-line-no">114</span><span id="line-114">                jt.setFetchSize(fetchSize);</span>
+<span class="source-line-no">113</span><span id="line-113">        public boolean isIgnoreWarnings() {</span>
+<span class="source-line-no">114</span><span id="line-114">                return jt.isIgnoreWarnings();</span>
 <span class="source-line-no">115</span><span id="line-115">        }</span>
-<span class="source-line-no">116</span><span id="line-116">        public int getFetchSize() {</span>
-<span class="source-line-no">117</span><span id="line-117">                return jt.getFetchSize();</span>
+<span class="source-line-no">116</span><span id="line-116">        public void setFetchSize(int fetchSize) {</span>
+<span class="source-line-no">117</span><span id="line-117">                jt.setFetchSize(fetchSize);</span>
 <span class="source-line-no">118</span><span id="line-118">        }</span>
-<span class="source-line-no">119</span><span id="line-119">        public void setMaxRows(int maxRows) {</span>
-<span class="source-line-no">120</span><span id="line-120">                jt.setMaxRows(maxRows);</span>
+<span class="source-line-no">119</span><span id="line-119">        public int getFetchSize() {</span>
+<span class="source-line-no">120</span><span id="line-120">                return jt.getFetchSize();</span>
 <span class="source-line-no">121</span><span id="line-121">        }</span>
-<span class="source-line-no">122</span><span id="line-122">        public String toString() {</span>
-<span class="source-line-no">123</span><span id="line-123">                return jt.toString();</span>
+<span class="source-line-no">122</span><span id="line-122">        public void setMaxRows(int maxRows) {</span>
+<span class="source-line-no">123</span><span id="line-123">                jt.setMaxRows(maxRows);</span>
 <span class="source-line-no">124</span><span id="line-124">        }</span>
-<span class="source-line-no">125</span><span id="line-125">        public int getMaxRows() {</span>
-<span class="source-line-no">126</span><span id="line-126">                return jt.getMaxRows();</span>
+<span class="source-line-no">125</span><span id="line-125">        public String toString() {</span>
+<span class="source-line-no">126</span><span id="line-126">                return jt.toString();</span>
 <span class="source-line-no">127</span><span id="line-127">        }</span>
-<span class="source-line-no">128</span><span id="line-128">        public void setQueryTimeout(int queryTimeout) {</span>
-<span class="source-line-no">129</span><span id="line-129">                jt.setQueryTimeout(queryTimeout);</span>
+<span class="source-line-no">128</span><span id="line-128">        public int getMaxRows() {</span>
+<span class="source-line-no">129</span><span id="line-129">                return jt.getMaxRows();</span>
 <span class="source-line-no">130</span><span id="line-130">        }</span>
-<span class="source-line-no">131</span><span id="line-131">        public int getQueryTimeout() {</span>
-<span class="source-line-no">132</span><span id="line-132">                return jt.getQueryTimeout();</span>
+<span class="source-line-no">131</span><span id="line-131">        public void setQueryTimeout(int queryTimeout) {</span>
+<span class="source-line-no">132</span><span id="line-132">                jt.setQueryTimeout(queryTimeout);</span>
 <span class="source-line-no">133</span><span id="line-133">        }</span>
-<span class="source-line-no">134</span><span id="line-134">        public void setSkipResultsProcessing(boolean skipResultsProcessing) {</span>
-<span class="source-line-no">135</span><span id="line-135">                jt.setSkipResultsProcessing(skipResultsProcessing);</span>
+<span class="source-line-no">134</span><span id="line-134">        public int getQueryTimeout() {</span>
+<span class="source-line-no">135</span><span id="line-135">                return jt.getQueryTimeout();</span>
 <span class="source-line-no">136</span><span id="line-136">        }</span>
-<span class="source-line-no">137</span><span id="line-137">        public boolean isSkipResultsProcessing() {</span>
-<span class="source-line-no">138</span><span id="line-138">                return jt.isSkipResultsProcessing();</span>
+<span class="source-line-no">137</span><span id="line-137">        public void setSkipResultsProcessing(boolean skipResultsProcessing) {</span>
+<span class="source-line-no">138</span><span id="line-138">                jt.setSkipResultsProcessing(skipResultsProcessing);</span>
 <span class="source-line-no">139</span><span id="line-139">        }</span>
-<span class="source-line-no">140</span><span id="line-140">        public void setSkipUndeclaredResults(boolean skipUndeclaredResults) {</span>
-<span class="source-line-no">141</span><span id="line-141">                jt.setSkipUndeclaredResults(skipUndeclaredResults);</span>
+<span class="source-line-no">140</span><span id="line-140">        public boolean isSkipResultsProcessing() {</span>
+<span class="source-line-no">141</span><span id="line-141">                return jt.isSkipResultsProcessing();</span>
 <span class="source-line-no">142</span><span id="line-142">        }</span>
-<span class="source-line-no">143</span><span id="line-143">        public boolean isSkipUndeclaredResults() {</span>
-<span class="source-line-no">144</span><span id="line-144">                return jt.isSkipUndeclaredResults();</span>
+<span class="source-line-no">143</span><span id="line-143">        public void setSkipUndeclaredResults(boolean skipUndeclaredResults) {</span>
+<span class="source-line-no">144</span><span id="line-144">                jt.setSkipUndeclaredResults(skipUndeclaredResults);</span>
 <span class="source-line-no">145</span><span id="line-145">        }</span>
-<span class="source-line-no">146</span><span id="line-146">        public void setResultsMapCaseInsensitive(boolean resultsMapCaseInsensitive) {</span>
-<span class="source-line-no">147</span><span id="line-147">                jt.setResultsMapCaseInsensitive(resultsMapCaseInsensitive);</span>
+<span class="source-line-no">146</span><span id="line-146">        public boolean isSkipUndeclaredResults() {</span>
+<span class="source-line-no">147</span><span id="line-147">                return jt.isSkipUndeclaredResults();</span>
 <span class="source-line-no">148</span><span id="line-148">        }</span>
-<span class="source-line-no">149</span><span id="line-149">        public boolean isResultsMapCaseInsensitive() {</span>
-<span class="source-line-no">150</span><span id="line-150">                return jt.isResultsMapCaseInsensitive();</span>
+<span class="source-line-no">149</span><span id="line-149">        public void setResultsMapCaseInsensitive(boolean resultsMapCaseInsensitive) {</span>
+<span class="source-line-no">150</span><span id="line-150">                jt.setResultsMapCaseInsensitive(resultsMapCaseInsensitive);</span>
 <span class="source-line-no">151</span><span id="line-151">        }</span>
-<span class="source-line-no">152</span><span id="line-152">        public &lt;T&gt; T execute(ConnectionCallback&lt;T&gt; action) throws DataAccessException {</span>
-<span class="source-line-no">153</span><span id="line-153">                return jt.execute(action);</span>
+<span class="source-line-no">152</span><span id="line-152">        public boolean isResultsMapCaseInsensitive() {</span>
+<span class="source-line-no">153</span><span id="line-153">                return jt.isResultsMapCaseInsensitive();</span>
 <span class="source-line-no">154</span><span id="line-154">        }</span>
-<span class="source-line-no">155</span><span id="line-155">        public &lt;T&gt; T execute(StatementCallback&lt;T&gt; action) throws DataAccessException {</span>
+<span class="source-line-no">155</span><span id="line-155">        public &lt;T&gt; T execute(ConnectionCallback&lt;T&gt; action) throws DataAccessException {</span>
 <span class="source-line-no">156</span><span id="line-156">                return jt.execute(action);</span>
 <span class="source-line-no">157</span><span id="line-157">        }</span>
-<span class="source-line-no">158</span><span id="line-158">        public void execute(String sql) throws DataAccessException {</span>
-<span class="source-line-no">159</span><span id="line-159">                jt.execute(sql);</span>
+<span class="source-line-no">158</span><span id="line-158">        public &lt;T&gt; T execute(StatementCallback&lt;T&gt; action) throws DataAccessException {</span>
+<span class="source-line-no">159</span><span id="line-159">                return jt.execute(action);</span>
 <span class="source-line-no">160</span><span id="line-160">        }</span>
-<span class="source-line-no">161</span><span id="line-161">        public &lt;T&gt; T query(String sql, ResultSetExtractor&lt;T&gt; rse) throws DataAccessException {</span>
-<span class="source-line-no">162</span><span id="line-162">                sql = getSelectFromSql(sql, rse);</span>
-<span class="source-line-no">163</span><span id="line-163">                return jt.query(sql, rse);</span>
-<span class="source-line-no">164</span><span id="line-164">        }</span>
-<span class="source-line-no">165</span><span id="line-165">        public void query(String sql, RowCallbackHandler rch) throws DataAccessException {</span>
-<span class="source-line-no">166</span><span id="line-166">                jt.query(sql, rch);</span>
+<span class="source-line-no">161</span><span id="line-161">        public void execute(String sql) throws DataAccessException {</span>
+<span class="source-line-no">162</span><span id="line-162">                jt.execute(sql);</span>
+<span class="source-line-no">163</span><span id="line-163">        }</span>
+<span class="source-line-no">164</span><span id="line-164">        public &lt;T&gt; T query(String sql, ResultSetExtractor&lt;T&gt; rse) throws DataAccessException {</span>
+<span class="source-line-no">165</span><span id="line-165">                sql = getSelectFromSql(sql, rse);</span>
+<span class="source-line-no">166</span><span id="line-166">                return jt.query(sql, rse);</span>
 <span class="source-line-no">167</span><span id="line-167">        }</span>
-<span class="source-line-no">168</span><span id="line-168">        public &lt;T&gt; List&lt;T&gt; query(String sql, RowMapper&lt;T&gt; rowMapper) throws DataAccessException {</span>
-<span class="source-line-no">169</span><span id="line-169">                sql = getSelectFromSql(sql, rowMapper);</span>
-<span class="source-line-no">170</span><span id="line-170">                return jt.query(sql, rowMapper);</span>
-<span class="source-line-no">171</span><span id="line-171">        }</span>
-<span class="source-line-no">172</span><span id="line-172">        public Map&lt;String, Object&gt; queryForMap(String sql) throws DataAccessException {</span>
-<span class="source-line-no">173</span><span id="line-173">                return jt.queryForMap(sql);</span>
+<span class="source-line-no">168</span><span id="line-168">        public void query(String sql, RowCallbackHandler rch) throws DataAccessException {</span>
+<span class="source-line-no">169</span><span id="line-169">                jt.query(sql, rch);</span>
+<span class="source-line-no">170</span><span id="line-170">        }</span>
+<span class="source-line-no">171</span><span id="line-171">        public &lt;T&gt; List&lt;T&gt; query(String sql, RowMapper&lt;T&gt; rowMapper) throws DataAccessException {</span>
+<span class="source-line-no">172</span><span id="line-172">                sql = getSelectFromSql(sql, rowMapper);</span>
+<span class="source-line-no">173</span><span id="line-173">                return jt.query(sql, rowMapper);</span>
 <span class="source-line-no">174</span><span id="line-174">        }</span>
-<span class="source-line-no">175</span><span id="line-175">        public &lt;T&gt; T queryForObject(String sql, RowMapper&lt;T&gt; rowMapper) throws DataAccessException {</span>
-<span class="source-line-no">176</span><span id="line-176">                sql = getSelectFromSql(sql, rowMapper);</span>
-<span class="source-line-no">177</span><span id="line-177">                return jt.queryForObject(sql, rowMapper);</span>
-<span class="source-line-no">178</span><span id="line-178">        }</span>
-<span class="source-line-no">179</span><span id="line-179">        public &lt;T&gt; T queryForObject(String sql, Class&lt;T&gt; requiredType) throws DataAccessException {</span>
-<span class="source-line-no">180</span><span id="line-180">                return jt.queryForObject(sql, requiredType);</span>
+<span class="source-line-no">175</span><span id="line-175">        public Map&lt;String, Object&gt; queryForMap(String sql) throws DataAccessException {</span>
+<span class="source-line-no">176</span><span id="line-176">                return jt.queryForMap(sql);</span>
+<span class="source-line-no">177</span><span id="line-177">        }</span>
+<span class="source-line-no">178</span><span id="line-178">        public &lt;T&gt; T queryForObject(String sql, RowMapper&lt;T&gt; rowMapper) throws DataAccessException {</span>
+<span class="source-line-no">179</span><span id="line-179">                sql = getSelectFromSql(sql, rowMapper);</span>
+<span class="source-line-no">180</span><span id="line-180">                return jt.queryForObject(sql, rowMapper);</span>
 <span class="source-line-no">181</span><span id="line-181">        }</span>
-<span class="source-line-no">182</span><span id="line-182">        public &lt;T&gt; List&lt;T&gt; queryForList(String sql, Class&lt;T&gt; elementType) throws DataAccessException {</span>
-<span class="source-line-no">183</span><span id="line-183">                return jt.queryForList(sql, elementType);</span>
+<span class="source-line-no">182</span><span id="line-182">        public &lt;T&gt; T queryForObject(String sql, Class&lt;T&gt; requiredType) throws DataAccessException {</span>
+<span class="source-line-no">183</span><span id="line-183">                return jt.queryForObject(sql, requiredType);</span>
 <span class="source-line-no">184</span><span id="line-184">        }</span>
-<span class="source-line-no">185</span><span id="line-185">        public List&lt;Map&lt;String, Object&gt;&gt; queryForList(String sql) throws DataAccessException {</span>
-<span class="source-line-no">186</span><span id="line-186">                return jt.queryForList(sql);</span>
+<span class="source-line-no">185</span><span id="line-185">        public &lt;T&gt; List&lt;T&gt; queryForList(String sql, Class&lt;T&gt; elementType) throws DataAccessException {</span>
+<span class="source-line-no">186</span><span id="line-186">                return jt.queryForList(sql, elementType);</span>
 <span class="source-line-no">187</span><span id="line-187">        }</span>
-<span class="source-line-no">188</span><span id="line-188">        public SqlRowSet queryForRowSet(String sql) throws DataAccessException {</span>
-<span class="source-line-no">189</span><span id="line-189">                return jt.queryForRowSet(sql);</span>
+<span class="source-line-no">188</span><span id="line-188">        public List&lt;Map&lt;String, Object&gt;&gt; queryForList(String sql) throws DataAccessException {</span>
+<span class="source-line-no">189</span><span id="line-189">                return jt.queryForList(sql);</span>
 <span class="source-line-no">190</span><span id="line-190">        }</span>
-<span class="source-line-no">191</span><span id="line-191">        public int update(String sql) throws DataAccessException {</span>
-<span class="source-line-no">192</span><span id="line-192">                return jt.update(sql);</span>
+<span class="source-line-no">191</span><span id="line-191">        public SqlRowSet queryForRowSet(String sql) throws DataAccessException {</span>
+<span class="source-line-no">192</span><span id="line-192">                return jt.queryForRowSet(sql);</span>
 <span class="source-line-no">193</span><span id="line-193">        }</span>
-<span class="source-line-no">194</span><span id="line-194">        public int[] batchUpdate(String... sql) throws DataAccessException {</span>
-<span class="source-line-no">195</span><span id="line-195">                return jt.batchUpdate(sql);</span>
+<span class="source-line-no">194</span><span id="line-194">        public int update(String sql) throws DataAccessException {</span>
+<span class="source-line-no">195</span><span id="line-195">                return jt.update(sql);</span>
 <span class="source-line-no">196</span><span id="line-196">        }</span>
-<span class="source-line-no">197</span><span id="line-197">        public &lt;T&gt; T execute(PreparedStatementCreator psc, PreparedStatementCallback&lt;T&gt; action) throws DataAccessException {</span>
-<span class="source-line-no">198</span><span id="line-198">                return jt.execute(psc, action);</span>
+<span class="source-line-no">197</span><span id="line-197">        public int[] batchUpdate(String... sql) throws DataAccessException {</span>
+<span class="source-line-no">198</span><span id="line-198">                return jt.batchUpdate(sql);</span>
 <span class="source-line-no">199</span><span id="line-199">        }</span>
-<span class="source-line-no">200</span><span id="line-200">        public &lt;T&gt; T execute(String sql, PreparedStatementCallback&lt;T&gt; action) throws DataAccessException {</span>
-<span class="source-line-no">201</span><span id="line-201">                return jt.execute(sql, action);</span>
+<span class="source-line-no">200</span><span id="line-200">        public &lt;T&gt; T execute(PreparedStatementCreator psc, PreparedStatementCallback&lt;T&gt; action) throws DataAccessException {</span>
+<span class="source-line-no">201</span><span id="line-201">                return jt.execute(psc, action);</span>
 <span class="source-line-no">202</span><span id="line-202">        }</span>
-<span class="source-line-no">203</span><span id="line-203">        </span>
-<span class="source-line-no">204</span><span id="line-204">        public &lt;T&gt; T query(PreparedStatementCreator psc, PreparedStatementSetter pss, ResultSetExtractor&lt;T&gt; rse)</span>
-<span class="source-line-no">205</span><span id="line-205">                        throws DataAccessException {</span>
-<span class="source-line-no">206</span><span id="line-206">                return jt.query(psc, pss, rse);</span>
-<span class="source-line-no">207</span><span id="line-207">        }</span>
-<span class="source-line-no">208</span><span id="line-208">        public &lt;T&gt; T query(PreparedStatementCreator psc, ResultSetExtractor&lt;T&gt; rse) throws DataAccessException {</span>
-<span class="source-line-no">209</span><span id="line-209">                return jt.query(psc, rse);</span>
+<span class="source-line-no">203</span><span id="line-203">        public &lt;T&gt; T execute(String sql, PreparedStatementCallback&lt;T&gt; action) throws DataAccessException {</span>
+<span class="source-line-no">204</span><span id="line-204">                return jt.execute(sql, action);</span>
+<span class="source-line-no">205</span><span id="line-205">        }</span>
+<span class="source-line-no">206</span><span id="line-206">        </span>
+<span class="source-line-no">207</span><span id="line-207">        public &lt;T&gt; T query(PreparedStatementCreator psc, PreparedStatementSetter pss, ResultSetExtractor&lt;T&gt; rse)</span>
+<span class="source-line-no">208</span><span id="line-208">                        throws DataAccessException {</span>
+<span class="source-line-no">209</span><span id="line-209">                return jt.query(psc, pss, rse);</span>
 <span class="source-line-no">210</span><span id="line-210">        }</span>
-<span class="source-line-no">211</span><span id="line-211">        public &lt;T&gt; T query(String sql, PreparedStatementSetter pss, ResultSetExtractor&lt;T&gt; rse) throws DataAccessException {</span>
-<span class="source-line-no">212</span><span id="line-212">                sql = getSelectFromSql(sql, rse);</span>
-<span class="source-line-no">213</span><span id="line-213">                return jt.query(sql, pss, rse);</span>
-<span class="source-line-no">214</span><span id="line-214">        }</span>
-<span class="source-line-no">215</span><span id="line-215">        </span>
-<span class="source-line-no">216</span><span id="line-216">        /** Calls {@link JdbcTemplate#query(String, Object[], ResultSetExtractor)}</span>
-<span class="source-line-no">217</span><span id="line-217">         * @see JdbcTemplate#query(String, Object[], ResultSetExtractor)</span>
-<span class="source-line-no">218</span><span id="line-218">         */ </span>
-<span class="source-line-no">219</span><span id="line-219">        public &lt;T&gt; T query(SqlWithArguments sqlWithArgs, ResultSetExtractor&lt;T&gt; rse)</span>
-<span class="source-line-no">220</span><span id="line-220">                        throws DataAccessException {</span>
-<span class="source-line-no">221</span><span id="line-221">                String sql = getSelectFromSql(sqlWithArgs.getSql(), rse);</span>
-<span class="source-line-no">222</span><span id="line-222">                return jt.query(sql, sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes(), rse);</span>
-<span class="source-line-no">223</span><span id="line-223">        }</span>
-<span class="source-line-no">224</span><span id="line-224">        public &lt;T&gt; T query(String sql, Object[] args, int[] argTypes, ResultSetExtractor&lt;T&gt; rse)</span>
-<span class="source-line-no">225</span><span id="line-225">                        throws DataAccessException {</span>
-<span class="source-line-no">226</span><span id="line-226">                sql = getSelectFromSql(sql, rse);</span>
-<span class="source-line-no">227</span><span id="line-227">                return jt.query(sql, args, argTypes, rse);</span>
-<span class="source-line-no">228</span><span id="line-228">        }</span>
-<span class="source-line-no">229</span><span id="line-229">        public &lt;T&gt; T query(String sql, Object[] args, ResultSetExtractor&lt;T&gt; rse) throws DataAccessException {</span>
-<span class="source-line-no">230</span><span id="line-230">                sql = getSelectFromSql(sql, rse);</span>
-<span class="source-line-no">231</span><span id="line-231">                return jt.query(sql, args, rse);</span>
-<span class="source-line-no">232</span><span id="line-232">        }</span>
-<span class="source-line-no">233</span><span id="line-233">        public &lt;T&gt; T query(String sql, ResultSetExtractor&lt;T&gt; rse, Object... args) throws DataAccessException {</span>
-<span class="source-line-no">234</span><span id="line-234">                sql = getSelectFromSql(sql, rse);</span>
-<span class="source-line-no">235</span><span id="line-235">                return jt.query(sql, rse, args);</span>
-<span class="source-line-no">236</span><span id="line-236">        }</span>
-<span class="source-line-no">237</span><span id="line-237">        public void query(PreparedStatementCreator psc, RowCallbackHandler rch) throws DataAccessException {</span>
-<span class="source-line-no">238</span><span id="line-238">                jt.query(psc, rch);</span>
+<span class="source-line-no">211</span><span id="line-211">        public &lt;T&gt; T query(PreparedStatementCreator psc, ResultSetExtractor&lt;T&gt; rse) throws DataAccessException {</span>
+<span class="source-line-no">212</span><span id="line-212">                return jt.query(psc, rse);</span>
+<span class="source-line-no">213</span><span id="line-213">        }</span>
+<span class="source-line-no">214</span><span id="line-214">        public &lt;T&gt; T query(String sql, PreparedStatementSetter pss, ResultSetExtractor&lt;T&gt; rse) throws DataAccessException {</span>
+<span class="source-line-no">215</span><span id="line-215">                sql = getSelectFromSql(sql, rse);</span>
+<span class="source-line-no">216</span><span id="line-216">                return jt.query(sql, pss, rse);</span>
+<span class="source-line-no">217</span><span id="line-217">        }</span>
+<span class="source-line-no">218</span><span id="line-218">        </span>
+<span class="source-line-no">219</span><span id="line-219">        /** Calls {@link JdbcTemplate#query(String, Object[], ResultSetExtractor)}</span>
+<span class="source-line-no">220</span><span id="line-220">         * @see JdbcTemplate#query(String, Object[], ResultSetExtractor)</span>
+<span class="source-line-no">221</span><span id="line-221">         */ </span>
+<span class="source-line-no">222</span><span id="line-222">        public &lt;T&gt; T query(SqlWithArguments sqlWithArgs, ResultSetExtractor&lt;T&gt; rse)</span>
+<span class="source-line-no">223</span><span id="line-223">                        throws DataAccessException {</span>
+<span class="source-line-no">224</span><span id="line-224">                String sql = getSelectFromSql(sqlWithArgs.getSql(), rse);</span>
+<span class="source-line-no">225</span><span id="line-225">                return jt.query(sql, sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes(), rse);</span>
+<span class="source-line-no">226</span><span id="line-226">        }</span>
+<span class="source-line-no">227</span><span id="line-227">        public &lt;T&gt; T query(String sql, Object[] args, int[] argTypes, ResultSetExtractor&lt;T&gt; rse)</span>
+<span class="source-line-no">228</span><span id="line-228">                        throws DataAccessException {</span>
+<span class="source-line-no">229</span><span id="line-229">                sql = getSelectFromSql(sql, rse);</span>
+<span class="source-line-no">230</span><span id="line-230">                return jt.query(sql, args, argTypes, rse);</span>
+<span class="source-line-no">231</span><span id="line-231">        }</span>
+<span class="source-line-no">232</span><span id="line-232">        public &lt;T&gt; T query(String sql, Object[] args, ResultSetExtractor&lt;T&gt; rse) throws DataAccessException {</span>
+<span class="source-line-no">233</span><span id="line-233">                sql = getSelectFromSql(sql, rse);</span>
+<span class="source-line-no">234</span><span id="line-234">                return jt.query(sql, args, rse);</span>
+<span class="source-line-no">235</span><span id="line-235">        }</span>
+<span class="source-line-no">236</span><span id="line-236">        public &lt;T&gt; T query(String sql, ResultSetExtractor&lt;T&gt; rse, Object... args) throws DataAccessException {</span>
+<span class="source-line-no">237</span><span id="line-237">                sql = getSelectFromSql(sql, rse);</span>
+<span class="source-line-no">238</span><span id="line-238">                return jt.query(sql, rse, args);</span>
 <span class="source-line-no">239</span><span id="line-239">        }</span>
-<span class="source-line-no">240</span><span id="line-240">        public void query(String sql, PreparedStatementSetter pss, RowCallbackHandler rch) throws DataAccessException {</span>
-<span class="source-line-no">241</span><span id="line-241">                jt.query(sql, pss, rch);</span>
+<span class="source-line-no">240</span><span id="line-240">        public void query(PreparedStatementCreator psc, RowCallbackHandler rch) throws DataAccessException {</span>
+<span class="source-line-no">241</span><span id="line-241">                jt.query(psc, rch);</span>
 <span class="source-line-no">242</span><span id="line-242">        }</span>
-<span class="source-line-no">243</span><span id="line-243">        /** Calls {@link JdbcTemplate#query(String, Object[], int[], RowCallbackHandler)}</span>
-<span class="source-line-no">244</span><span id="line-244">         * @see JdbcTemplate#query(String, Object[], int[], RowCallbackHandler)</span>
-<span class="source-line-no">245</span><span id="line-245">         */ </span>
-<span class="source-line-no">246</span><span id="line-246">        public void query(SqlWithArguments sqlWithArgs, RowCallbackHandler rch) throws DataAccessException {</span>
-<span class="source-line-no">247</span><span id="line-247">                jt.query(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes(), rch);</span>
-<span class="source-line-no">248</span><span id="line-248">        }</span>
-<span class="source-line-no">249</span><span id="line-249">        public void query(String sql, Object[] args, int[] argTypes, RowCallbackHandler rch) throws DataAccessException {</span>
-<span class="source-line-no">250</span><span id="line-250">                jt.query(sql, args, argTypes, rch);</span>
+<span class="source-line-no">243</span><span id="line-243">        public void query(String sql, PreparedStatementSetter pss, RowCallbackHandler rch) throws DataAccessException {</span>
+<span class="source-line-no">244</span><span id="line-244">                jt.query(sql, pss, rch);</span>
+<span class="source-line-no">245</span><span id="line-245">        }</span>
+<span class="source-line-no">246</span><span id="line-246">        /** Calls {@link JdbcTemplate#query(String, Object[], int[], RowCallbackHandler)}</span>
+<span class="source-line-no">247</span><span id="line-247">         * @see JdbcTemplate#query(String, Object[], int[], RowCallbackHandler)</span>
+<span class="source-line-no">248</span><span id="line-248">         */ </span>
+<span class="source-line-no">249</span><span id="line-249">        public void query(SqlWithArguments sqlWithArgs, RowCallbackHandler rch) throws DataAccessException {</span>
+<span class="source-line-no">250</span><span id="line-250">                jt.query(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes(), rch);</span>
 <span class="source-line-no">251</span><span id="line-251">        }</span>
-<span class="source-line-no">252</span><span id="line-252">        public void query(String sql, Object[] args, RowCallbackHandler rch) throws DataAccessException {</span>
-<span class="source-line-no">253</span><span id="line-253">                jt.query(sql, args, rch);</span>
+<span class="source-line-no">252</span><span id="line-252">        public void query(String sql, Object[] args, int[] argTypes, RowCallbackHandler rch) throws DataAccessException {</span>
+<span class="source-line-no">253</span><span id="line-253">                jt.query(sql, args, argTypes, rch);</span>
 <span class="source-line-no">254</span><span id="line-254">        }</span>
-<span class="source-line-no">255</span><span id="line-255">        public void query(String sql, RowCallbackHandler rch, Object... args) throws DataAccessException {</span>
-<span class="source-line-no">256</span><span id="line-256">                jt.query(sql, rch, args);</span>
+<span class="source-line-no">255</span><span id="line-255">        public void query(String sql, Object[] args, RowCallbackHandler rch) throws DataAccessException {</span>
+<span class="source-line-no">256</span><span id="line-256">                jt.query(sql, args, rch);</span>
 <span class="source-line-no">257</span><span id="line-257">        }</span>
-<span class="source-line-no">258</span><span id="line-258">        public &lt;T&gt; List&lt;T&gt; query(PreparedStatementCreator psc, RowMapper&lt;T&gt; rowMapper) throws DataAccessException {</span>
-<span class="source-line-no">259</span><span id="line-259">                return jt.query(psc, rowMapper);</span>
+<span class="source-line-no">258</span><span id="line-258">        public void query(String sql, RowCallbackHandler rch, Object... args) throws DataAccessException {</span>
+<span class="source-line-no">259</span><span id="line-259">                jt.query(sql, rch, args);</span>
 <span class="source-line-no">260</span><span id="line-260">        }</span>
-<span class="source-line-no">261</span><span id="line-261">        public &lt;T&gt; List&lt;T&gt; query(String sql, PreparedStatementSetter pss, RowMapper&lt;T&gt; rowMapper)</span>
-<span class="source-line-no">262</span><span id="line-262">                        throws DataAccessException {</span>
-<span class="source-line-no">263</span><span id="line-263">                sql = getSelectFromSql(sql, rowMapper);</span>
-<span class="source-line-no">264</span><span id="line-264">                return jt.query(sql, pss, rowMapper);</span>
-<span class="source-line-no">265</span><span id="line-265">        }</span>
-<span class="source-line-no">266</span><span id="line-266">        </span>
-<span class="source-line-no">267</span><span id="line-267">        /** Calls {@link JdbcTemplate#query(String, Object[], RowMapper)}</span>
-<span class="source-line-no">268</span><span id="line-268">         * @see JdbcTemplate#query(String, Object[], RowMapper) */ </span>
-<span class="source-line-no">269</span><span id="line-269">        public &lt;T&gt; List&lt;T&gt; query(SqlWithArguments sqlWithArgs, RowMapper&lt;T&gt; rowMapper)</span>
-<span class="source-line-no">270</span><span id="line-270">                        throws DataAccessException {</span>
-<span class="source-line-no">271</span><span id="line-271">                String sql = getSelectFromSql(sqlWithArgs.getSql(), rowMapper);</span>
-<span class="source-line-no">272</span><span id="line-272">                return jt.query(sql, sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes(), rowMapper);</span>
-<span class="source-line-no">273</span><span id="line-273">        }</span>
-<span class="source-line-no">274</span><span id="line-274">        public &lt;T&gt; List&lt;T&gt; query(String sql, Object[] args, int[] argTypes, RowMapper&lt;T&gt; rowMapper)</span>
-<span class="source-line-no">275</span><span id="line-275">                        throws DataAccessException {</span>
-<span class="source-line-no">276</span><span id="line-276">                sql = getSelectFromSql(sql, rowMapper);</span>
-<span class="source-line-no">277</span><span id="line-277">                return jt.query(sql, args, argTypes, rowMapper);</span>
-<span class="source-line-no">278</span><span id="line-278">        }</span>
-<span class="source-line-no">279</span><span id="line-279">        public &lt;T&gt; List&lt;T&gt; query(String sql, Object[] args, RowMapper&lt;T&gt; rowMapper) throws DataAccessException {</span>
-<span class="source-line-no">280</span><span id="line-280">                sql = getSelectFromSql(sql, rowMapper);</span>
-<span class="source-line-no">281</span><span id="line-281">                return jt.query(sql, args, rowMapper);</span>
-<span class="source-line-no">282</span><span id="line-282">        }</span>
-<span class="source-line-no">283</span><span id="line-283">        public &lt;T&gt; List&lt;T&gt; query(String sql, RowMapper&lt;T&gt; rowMapper, Object... args) throws DataAccessException {</span>
-<span class="source-line-no">284</span><span id="line-284">                sql = getSelectFromSql(sql, rowMapper);</span>
-<span class="source-line-no">285</span><span id="line-285">                return jt.query(sql, rowMapper, args);</span>
-<span class="source-line-no">286</span><span id="line-286">        }</span>
-<span class="source-line-no">287</span><span id="line-287">        public &lt;T&gt; T queryForObject(String sql, Object[] args, int[] argTypes, RowMapper&lt;T&gt; rowMapper)</span>
-<span class="source-line-no">288</span><span id="line-288">                        throws DataAccessException {</span>
-<span class="source-line-no">289</span><span id="line-289">                sql = getSelectFromSql(sql, rowMapper);</span>
-<span class="source-line-no">290</span><span id="line-290">                return jt.queryForObject(sql, args, argTypes, rowMapper);</span>
-<span class="source-line-no">291</span><span id="line-291">        }</span>
-<span class="source-line-no">292</span><span id="line-292">        public &lt;T&gt; T queryForObject(String sql, Object[] args, RowMapper&lt;T&gt; rowMapper) throws DataAccessException {</span>
-<span class="source-line-no">293</span><span id="line-293">                sql = getSelectFromSql(sql, rowMapper);</span>
-<span class="source-line-no">294</span><span id="line-294">                return jt.queryForObject(sql, args, rowMapper);</span>
-<span class="source-line-no">295</span><span id="line-295">        }</span>
-<span class="source-line-no">296</span><span id="line-296">        public &lt;T&gt; T queryForObject(String sql, RowMapper&lt;T&gt; rowMapper, Object... args) throws DataAccessException {</span>
-<span class="source-line-no">297</span><span id="line-297">                sql = getSelectFromSql(sql, rowMapper);</span>
-<span class="source-line-no">298</span><span id="line-298">                return jt.queryForObject(sql, rowMapper, args);</span>
-<span class="source-line-no">299</span><span id="line-299">        }</span>
-<span class="source-line-no">300</span><span id="line-300">        /** Calls {@link JdbcTemplate#queryForObject(String, Object[], int[], Class)}</span>
-<span class="source-line-no">301</span><span id="line-301">         * @see JdbcTemplate#queryForObject(String, Object[], int[], Class) </span>
-<span class="source-line-no">302</span><span id="line-302">         */ </span>
-<span class="source-line-no">303</span><span id="line-303">        public &lt;T&gt; T queryForObject(SqlWithArguments sqlWithArgs, Class&lt;T&gt; requiredType)</span>
-<span class="source-line-no">304</span><span id="line-304">                        throws DataAccessException {</span>
-<span class="source-line-no">305</span><span id="line-305">                return jt.queryForObject(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes(), requiredType);</span>
-<span class="source-line-no">306</span><span id="line-306">        }</span>
-<span class="source-line-no">307</span><span id="line-307">        public &lt;T&gt; T queryForObject(String sql, Object[] args, int[] argTypes, Class&lt;T&gt; requiredType)</span>
-<span class="source-line-no">308</span><span id="line-308">                        throws DataAccessException {</span>
-<span class="source-line-no">309</span><span id="line-309">                return jt.queryForObject(sql, args, argTypes, requiredType);</span>
-<span class="source-line-no">310</span><span id="line-310">        }</span>
-<span class="source-line-no">311</span><span id="line-311">        public &lt;T&gt; T queryForObject(String sql, Object[] args, Class&lt;T&gt; requiredType) throws DataAccessException {</span>
-<span class="source-line-no">312</span><span id="line-312">                return jt.queryForObject(sql, args, requiredType);</span>
+<span class="source-line-no">261</span><span id="line-261">        public &lt;T&gt; List&lt;T&gt; query(PreparedStatementCreator psc, RowMapper&lt;T&gt; rowMapper) throws DataAccessException {</span>
+<span class="source-line-no">262</span><span id="line-262">                return jt.query(psc, rowMapper);</span>
+<span class="source-line-no">263</span><span id="line-263">        }</span>
+<span class="source-line-no">264</span><span id="line-264">        public &lt;T&gt; List&lt;T&gt; query(String sql, PreparedStatementSetter pss, RowMapper&lt;T&gt; rowMapper)</span>
+<span class="source-line-no">265</span><span id="line-265">                        throws DataAccessException {</span>
+<span class="source-line-no">266</span><span id="line-266">                sql = getSelectFromSql(sql, rowMapper);</span>
+<span class="source-line-no">267</span><span id="line-267">                return jt.query(sql, pss, rowMapper);</span>
+<span class="source-line-no">268</span><span id="line-268">        }</span>
+<span class="source-line-no">269</span><span id="line-269">        </span>
+<span class="source-line-no">270</span><span id="line-270">        /** Calls {@link JdbcTemplate#query(String, Object[], RowMapper)}</span>
+<span class="source-line-no">271</span><span id="line-271">         * @see JdbcTemplate#query(String, Object[], RowMapper) */ </span>
+<span class="source-line-no">272</span><span id="line-272">        public &lt;T&gt; List&lt;T&gt; query(SqlWithArguments sqlWithArgs, RowMapper&lt;T&gt; rowMapper)</span>
+<span class="source-line-no">273</span><span id="line-273">                        throws DataAccessException {</span>
+<span class="source-line-no">274</span><span id="line-274">                String sql = getSelectFromSql(sqlWithArgs.getSql(), rowMapper);</span>
+<span class="source-line-no">275</span><span id="line-275">                return jt.query(sql, sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes(), rowMapper);</span>
+<span class="source-line-no">276</span><span id="line-276">        }</span>
+<span class="source-line-no">277</span><span id="line-277">        public &lt;T&gt; List&lt;T&gt; query(String sql, Object[] args, int[] argTypes, RowMapper&lt;T&gt; rowMapper)</span>
+<span class="source-line-no">278</span><span id="line-278">                        throws DataAccessException {</span>
+<span class="source-line-no">279</span><span id="line-279">                sql = getSelectFromSql(sql, rowMapper);</span>
+<span class="source-line-no">280</span><span id="line-280">                return jt.query(sql, args, argTypes, rowMapper);</span>
+<span class="source-line-no">281</span><span id="line-281">        }</span>
+<span class="source-line-no">282</span><span id="line-282">        public &lt;T&gt; List&lt;T&gt; query(String sql, Object[] args, RowMapper&lt;T&gt; rowMapper) throws DataAccessException {</span>
+<span class="source-line-no">283</span><span id="line-283">                sql = getSelectFromSql(sql, rowMapper);</span>
+<span class="source-line-no">284</span><span id="line-284">                return jt.query(sql, args, rowMapper);</span>
+<span class="source-line-no">285</span><span id="line-285">        }</span>
+<span class="source-line-no">286</span><span id="line-286">        public &lt;T&gt; List&lt;T&gt; query(String sql, RowMapper&lt;T&gt; rowMapper, Object... args) throws DataAccessException {</span>
+<span class="source-line-no">287</span><span id="line-287">                sql = getSelectFromSql(sql, rowMapper);</span>
+<span class="source-line-no">288</span><span id="line-288">                return jt.query(sql, rowMapper, args);</span>
+<span class="source-line-no">289</span><span id="line-289">        }</span>
+<span class="source-line-no">290</span><span id="line-290">        public &lt;T&gt; T queryForObject(String sql, Object[] args, int[] argTypes, RowMapper&lt;T&gt; rowMapper)</span>
+<span class="source-line-no">291</span><span id="line-291">                        throws DataAccessException {</span>
+<span class="source-line-no">292</span><span id="line-292">                sql = getSelectFromSql(sql, rowMapper);</span>
+<span class="source-line-no">293</span><span id="line-293">                return jt.queryForObject(sql, args, argTypes, rowMapper);</span>
+<span class="source-line-no">294</span><span id="line-294">        }</span>
+<span class="source-line-no">295</span><span id="line-295">        public &lt;T&gt; T queryForObject(String sql, Object[] args, RowMapper&lt;T&gt; rowMapper) throws DataAccessException {</span>
+<span class="source-line-no">296</span><span id="line-296">                sql = getSelectFromSql(sql, rowMapper);</span>
+<span class="source-line-no">297</span><span id="line-297">                return jt.queryForObject(sql, args, rowMapper);</span>
+<span class="source-line-no">298</span><span id="line-298">        }</span>
+<span class="source-line-no">299</span><span id="line-299">        public &lt;T&gt; T queryForObject(String sql, RowMapper&lt;T&gt; rowMapper, Object... args) throws DataAccessException {</span>
+<span class="source-line-no">300</span><span id="line-300">                sql = getSelectFromSql(sql, rowMapper);</span>
+<span class="source-line-no">301</span><span id="line-301">                return jt.queryForObject(sql, rowMapper, args);</span>
+<span class="source-line-no">302</span><span id="line-302">        }</span>
+<span class="source-line-no">303</span><span id="line-303">        /** Calls {@link JdbcTemplate#queryForObject(String, Object[], int[], Class)}</span>
+<span class="source-line-no">304</span><span id="line-304">         * @see JdbcTemplate#queryForObject(String, Object[], int[], Class) </span>
+<span class="source-line-no">305</span><span id="line-305">         */ </span>
+<span class="source-line-no">306</span><span id="line-306">        public &lt;T&gt; T queryForObject(SqlWithArguments sqlWithArgs, Class&lt;T&gt; requiredType)</span>
+<span class="source-line-no">307</span><span id="line-307">                        throws DataAccessException {</span>
+<span class="source-line-no">308</span><span id="line-308">                return jt.queryForObject(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes(), requiredType);</span>
+<span class="source-line-no">309</span><span id="line-309">        }</span>
+<span class="source-line-no">310</span><span id="line-310">        public &lt;T&gt; T queryForObject(String sql, Object[] args, int[] argTypes, Class&lt;T&gt; requiredType)</span>
+<span class="source-line-no">311</span><span id="line-311">                        throws DataAccessException {</span>
+<span class="source-line-no">312</span><span id="line-312">                return jt.queryForObject(sql, args, argTypes, requiredType);</span>
 <span class="source-line-no">313</span><span id="line-313">        }</span>
-<span class="source-line-no">314</span><span id="line-314">        public &lt;T&gt; T queryForObject(String sql, Class&lt;T&gt; requiredType, Object... args) throws DataAccessException {</span>
-<span class="source-line-no">315</span><span id="line-315">                return jt.queryForObject(sql, requiredType, args);</span>
+<span class="source-line-no">314</span><span id="line-314">        public &lt;T&gt; T queryForObject(String sql, Object[] args, Class&lt;T&gt; requiredType) throws DataAccessException {</span>
+<span class="source-line-no">315</span><span id="line-315">                return jt.queryForObject(sql, args, requiredType);</span>
 <span class="source-line-no">316</span><span id="line-316">        }</span>
-<span class="source-line-no">317</span><span id="line-317">        /** Calls {@link JdbcTemplate#queryForMap(String, Object[], int[])}</span>
-<span class="source-line-no">318</span><span id="line-318">         * @see JdbcTemplate#queryForMap(String, Object[], int[]) </span>
-<span class="source-line-no">319</span><span id="line-319">         */ </span>
-<span class="source-line-no">320</span><span id="line-320">        public Map&lt;String, Object&gt; queryForMap(SqlWithArguments sqlWithArgs) throws DataAccessException {</span>
-<span class="source-line-no">321</span><span id="line-321">                return jt.queryForMap(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes());</span>
-<span class="source-line-no">322</span><span id="line-322">        }</span>
-<span class="source-line-no">323</span><span id="line-323">        public Map&lt;String, Object&gt; queryForMap(String sql, Object[] args, int[] argTypes) throws DataAccessException {</span>
-<span class="source-line-no">324</span><span id="line-324">                return jt.queryForMap(sql, args, argTypes);</span>
+<span class="source-line-no">317</span><span id="line-317">        public &lt;T&gt; T queryForObject(String sql, Class&lt;T&gt; requiredType, Object... args) throws DataAccessException {</span>
+<span class="source-line-no">318</span><span id="line-318">                return jt.queryForObject(sql, requiredType, args);</span>
+<span class="source-line-no">319</span><span id="line-319">        }</span>
+<span class="source-line-no">320</span><span id="line-320">        /** Calls {@link JdbcTemplate#queryForMap(String, Object[], int[])}</span>
+<span class="source-line-no">321</span><span id="line-321">         * @see JdbcTemplate#queryForMap(String, Object[], int[]) </span>
+<span class="source-line-no">322</span><span id="line-322">         */ </span>
+<span class="source-line-no">323</span><span id="line-323">        public Map&lt;String, Object&gt; queryForMap(SqlWithArguments sqlWithArgs) throws DataAccessException {</span>
+<span class="source-line-no">324</span><span id="line-324">                return jt.queryForMap(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes());</span>
 <span class="source-line-no">325</span><span id="line-325">        }</span>
-<span class="source-line-no">326</span><span id="line-326">        public Map&lt;String, Object&gt; queryForMap(String sql, Object... args) throws DataAccessException {</span>
-<span class="source-line-no">327</span><span id="line-327">                return jt.queryForMap(sql, args);</span>
+<span class="source-line-no">326</span><span id="line-326">        public Map&lt;String, Object&gt; queryForMap(String sql, Object[] args, int[] argTypes) throws DataAccessException {</span>
+<span class="source-line-no">327</span><span id="line-327">                return jt.queryForMap(sql, args, argTypes);</span>
 <span class="source-line-no">328</span><span id="line-328">        }</span>
-<span class="source-line-no">329</span><span id="line-329">        /** Calls {@link JdbcTemplate#queryForList(String, Object[], int[], Class)}</span>
-<span class="source-line-no">330</span><span id="line-330">         * @see JdbcTemplate#queryForList(String, Object[], int[], Class)) </span>
-<span class="source-line-no">331</span><span id="line-331">         */ </span>
-<span class="source-line-no">332</span><span id="line-332">        public &lt;T&gt; List&lt;T&gt; queryForList(SqlWithArguments sqlWithArgs, Class&lt;T&gt; elementType)</span>
-<span class="source-line-no">333</span><span id="line-333">                        throws DataAccessException {</span>
-<span class="source-line-no">334</span><span id="line-334">                return jt.queryForList(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes(), elementType);</span>
-<span class="source-line-no">335</span><span id="line-335">        }</span>
-<span class="source-line-no">336</span><span id="line-336">        public &lt;T&gt; List&lt;T&gt; queryForList(String sql, Object[] args, int[] argTypes, Class&lt;T&gt; elementType)</span>
-<span class="source-line-no">337</span><span id="line-337">                        throws DataAccessException {</span>
-<span class="source-line-no">338</span><span id="line-338">                return jt.queryForList(sql, args, argTypes, elementType);</span>
-<span class="source-line-no">339</span><span id="line-339">        }</span>
-<span class="source-line-no">340</span><span id="line-340">        public &lt;T&gt; List&lt;T&gt; queryForList(String sql, Object[] args, Class&lt;T&gt; elementType) throws DataAccessException {</span>
-<span class="source-line-no">341</span><span id="line-341">                return jt.queryForList(sql, args, elementType);</span>
+<span class="source-line-no">329</span><span id="line-329">        public Map&lt;String, Object&gt; queryForMap(String sql, Object... args) throws DataAccessException {</span>
+<span class="source-line-no">330</span><span id="line-330">                return jt.queryForMap(sql, args);</span>
+<span class="source-line-no">331</span><span id="line-331">        }</span>
+<span class="source-line-no">332</span><span id="line-332">        /** Calls {@link JdbcTemplate#queryForList(String, Object[], int[], Class)}</span>
+<span class="source-line-no">333</span><span id="line-333">         * @see JdbcTemplate#queryForList(String, Object[], int[], Class)) </span>
+<span class="source-line-no">334</span><span id="line-334">         */ </span>
+<span class="source-line-no">335</span><span id="line-335">        public &lt;T&gt; List&lt;T&gt; queryForList(SqlWithArguments sqlWithArgs, Class&lt;T&gt; elementType)</span>
+<span class="source-line-no">336</span><span id="line-336">                        throws DataAccessException {</span>
+<span class="source-line-no">337</span><span id="line-337">                return jt.queryForList(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes(), elementType);</span>
+<span class="source-line-no">338</span><span id="line-338">        }</span>
+<span class="source-line-no">339</span><span id="line-339">        public &lt;T&gt; List&lt;T&gt; queryForList(String sql, Object[] args, int[] argTypes, Class&lt;T&gt; elementType)</span>
+<span class="source-line-no">340</span><span id="line-340">                        throws DataAccessException {</span>
+<span class="source-line-no">341</span><span id="line-341">                return jt.queryForList(sql, args, argTypes, elementType);</span>
 <span class="source-line-no">342</span><span id="line-342">        }</span>
-<span class="source-line-no">343</span><span id="line-343">        public &lt;T&gt; List&lt;T&gt; queryForList(String sql, Class&lt;T&gt; elementType, Object... args) throws DataAccessException {</span>
-<span class="source-line-no">344</span><span id="line-344">                return jt.queryForList(sql, elementType, args);</span>
+<span class="source-line-no">343</span><span id="line-343">        public &lt;T&gt; List&lt;T&gt; queryForList(String sql, Object[] args, Class&lt;T&gt; elementType) throws DataAccessException {</span>
+<span class="source-line-no">344</span><span id="line-344">                return jt.queryForList(sql, args, elementType);</span>
 <span class="source-line-no">345</span><span id="line-345">        }</span>
-<span class="source-line-no">346</span><span id="line-346">        /** Calls {@link JdbcTemplate#queryForList(String, Object[], int[])}</span>
-<span class="source-line-no">347</span><span id="line-347">         * @see JdbcTemplate#queryForList(String, Object[], int[])}</span>
-<span class="source-line-no">348</span><span id="line-348">         */ </span>
-<span class="source-line-no">349</span><span id="line-349">        public List&lt;Map&lt;String, Object&gt;&gt; queryForList(SqlWithArguments sqlWithArgs)</span>
-<span class="source-line-no">350</span><span id="line-350">                        throws DataAccessException {</span>
-<span class="source-line-no">351</span><span id="line-351">                return jt.queryForList(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes());</span>
-<span class="source-line-no">352</span><span id="line-352">        }</span>
-<span class="source-line-no">353</span><span id="line-353">        public List&lt;Map&lt;String, Object&gt;&gt; queryForList(String sql, Object[] args, int[] argTypes)</span>
-<span class="source-line-no">354</span><span id="line-354">                        throws DataAccessException {</span>
-<span class="source-line-no">355</span><span id="line-355">                return jt.queryForList(sql, args, argTypes);</span>
-<span class="source-line-no">356</span><span id="line-356">        }</span>
-<span class="source-line-no">357</span><span id="line-357">        public List&lt;Map&lt;String, Object&gt;&gt; queryForList(String sql, Object... args) throws DataAccessException {</span>
-<span class="source-line-no">358</span><span id="line-358">                return jt.queryForList(sql, args);</span>
+<span class="source-line-no">346</span><span id="line-346">        public &lt;T&gt; List&lt;T&gt; queryForList(String sql, Class&lt;T&gt; elementType, Object... args) throws DataAccessException {</span>
+<span class="source-line-no">347</span><span id="line-347">                return jt.queryForList(sql, elementType, args);</span>
+<span class="source-line-no">348</span><span id="line-348">        }</span>
+<span class="source-line-no">349</span><span id="line-349">        /** Calls {@link JdbcTemplate#queryForList(String, Object[], int[])}</span>
+<span class="source-line-no">350</span><span id="line-350">         * @see JdbcTemplate#queryForList(String, Object[], int[])}</span>
+<span class="source-line-no">351</span><span id="line-351">         */ </span>
+<span class="source-line-no">352</span><span id="line-352">        public List&lt;Map&lt;String, Object&gt;&gt; queryForList(SqlWithArguments sqlWithArgs)</span>
+<span class="source-line-no">353</span><span id="line-353">                        throws DataAccessException {</span>
+<span class="source-line-no">354</span><span id="line-354">                return jt.queryForList(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes());</span>
+<span class="source-line-no">355</span><span id="line-355">        }</span>
+<span class="source-line-no">356</span><span id="line-356">        public List&lt;Map&lt;String, Object&gt;&gt; queryForList(String sql, Object[] args, int[] argTypes)</span>
+<span class="source-line-no">357</span><span id="line-357">                        throws DataAccessException {</span>
+<span class="source-line-no">358</span><span id="line-358">                return jt.queryForList(sql, args, argTypes);</span>
 <span class="source-line-no">359</span><span id="line-359">        }</span>
-<span class="source-line-no">360</span><span id="line-360">        /** Calls {@link JdbcTemplate#queryForRowSet(String, Object[], int[])}</span>
-<span class="source-line-no">361</span><span id="line-361">         * @see JdbcTemplate#queryForRowSet(String, Object[], int[]) </span>
-<span class="source-line-no">362</span><span id="line-362">         */ </span>
-<span class="source-line-no">363</span><span id="line-363">        public SqlRowSet queryForRowSet(SqlWithArguments sqlWithArgs) throws DataAccessException {</span>
-<span class="source-line-no">364</span><span id="line-364">                return jt.queryForRowSet(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes());</span>
-<span class="source-line-no">365</span><span id="line-365">        }</span>
-<span class="source-line-no">366</span><span id="line-366">        public SqlRowSet queryForRowSet(String sql, Object[] args, int[] argTypes) throws DataAccessException {</span>
-<span class="source-line-no">367</span><span id="line-367">                return jt.queryForRowSet(sql, args, argTypes);</span>
+<span class="source-line-no">360</span><span id="line-360">        public List&lt;Map&lt;String, Object&gt;&gt; queryForList(String sql, Object... args) throws DataAccessException {</span>
+<span class="source-line-no">361</span><span id="line-361">                return jt.queryForList(sql, args);</span>
+<span class="source-line-no">362</span><span id="line-362">        }</span>
+<span class="source-line-no">363</span><span id="line-363">        /** Calls {@link JdbcTemplate#queryForRowSet(String, Object[], int[])}</span>
+<span class="source-line-no">364</span><span id="line-364">         * @see JdbcTemplate#queryForRowSet(String, Object[], int[]) </span>
+<span class="source-line-no">365</span><span id="line-365">         */ </span>
+<span class="source-line-no">366</span><span id="line-366">        public SqlRowSet queryForRowSet(SqlWithArguments sqlWithArgs) throws DataAccessException {</span>
+<span class="source-line-no">367</span><span id="line-367">                return jt.queryForRowSet(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes());</span>
 <span class="source-line-no">368</span><span id="line-368">        }</span>
-<span class="source-line-no">369</span><span id="line-369">        public SqlRowSet queryForRowSet(String sql, Object... args) throws DataAccessException {</span>
-<span class="source-line-no">370</span><span id="line-370">                return jt.queryForRowSet(sql, args);</span>
+<span class="source-line-no">369</span><span id="line-369">        public SqlRowSet queryForRowSet(String sql, Object[] args, int[] argTypes) throws DataAccessException {</span>
+<span class="source-line-no">370</span><span id="line-370">                return jt.queryForRowSet(sql, args, argTypes);</span>
 <span class="source-line-no">371</span><span id="line-371">        }</span>
-<span class="source-line-no">372</span><span id="line-372">        public int update(PreparedStatementCreator psc) throws DataAccessException {</span>
-<span class="source-line-no">373</span><span id="line-373">                return jt.update(psc);</span>
+<span class="source-line-no">372</span><span id="line-372">        public SqlRowSet queryForRowSet(String sql, Object... args) throws DataAccessException {</span>
+<span class="source-line-no">373</span><span id="line-373">                return jt.queryForRowSet(sql, args);</span>
 <span class="source-line-no">374</span><span id="line-374">        }</span>
-<span class="source-line-no">375</span><span id="line-375">        public int update(PreparedStatementCreator psc, KeyHolder generatedKeyHolder) throws DataAccessException {</span>
-<span class="source-line-no">376</span><span id="line-376">                return jt.update(psc, generatedKeyHolder);</span>
+<span class="source-line-no">375</span><span id="line-375">        public int update(PreparedStatementCreator psc) throws DataAccessException {</span>
+<span class="source-line-no">376</span><span id="line-376">                return jt.update(psc);</span>
 <span class="source-line-no">377</span><span id="line-377">        }</span>
-<span class="source-line-no">378</span><span id="line-378">        public int update(String sql, PreparedStatementSetter pss) throws DataAccessException {</span>
-<span class="source-line-no">379</span><span id="line-379">                return jt.update(sql, pss);</span>
+<span class="source-line-no">378</span><span id="line-378">        public int update(PreparedStatementCreator psc, KeyHolder generatedKeyHolder) throws DataAccessException {</span>
+<span class="source-line-no">379</span><span id="line-379">                return jt.update(psc, generatedKeyHolder);</span>
 <span class="source-line-no">380</span><span id="line-380">        }</span>
-<span class="source-line-no">381</span><span id="line-381">        /** Calls {@link JdbcTemplate#update(String, Object[], int[])}</span>
-<span class="source-line-no">382</span><span id="line-382">         * @see JdbcTemplate#update(String, Object[], int[]) </span>
-<span class="source-line-no">383</span><span id="line-383">         */ </span>
-<span class="source-line-no">384</span><span id="line-384">        public int update(SqlWithArguments sqlWithArgs) throws DataAccessException {</span>
-<span class="source-line-no">385</span><span id="line-385">                return jt.update(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes());</span>
-<span class="source-line-no">386</span><span id="line-386">        }</span>
-<span class="source-line-no">387</span><span id="line-387">        public int update(String sql, Object[] args, int[] argTypes) throws DataAccessException {</span>
-<span class="source-line-no">388</span><span id="line-388">                return jt.update(sql, args, argTypes);</span>
+<span class="source-line-no">381</span><span id="line-381">        public int update(String sql, PreparedStatementSetter pss) throws DataAccessException {</span>
+<span class="source-line-no">382</span><span id="line-382">                return jt.update(sql, pss);</span>
+<span class="source-line-no">383</span><span id="line-383">        }</span>
+<span class="source-line-no">384</span><span id="line-384">        /** Calls {@link JdbcTemplate#update(String, Object[], int[])}</span>
+<span class="source-line-no">385</span><span id="line-385">         * @see JdbcTemplate#update(String, Object[], int[]) </span>
+<span class="source-line-no">386</span><span id="line-386">         */ </span>
+<span class="source-line-no">387</span><span id="line-387">        public int update(SqlWithArguments sqlWithArgs) throws DataAccessException {</span>
+<span class="source-line-no">388</span><span id="line-388">                return jt.update(sqlWithArgs.getSql(), sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes());</span>
 <span class="source-line-no">389</span><span id="line-389">        }</span>
-<span class="source-line-no">390</span><span id="line-390">        public int update(String sql, Object... args) throws DataAccessException {</span>
-<span class="source-line-no">391</span><span id="line-391">                return jt.update(sql, args);</span>
+<span class="source-line-no">390</span><span id="line-390">        public int update(String sql, Object[] args, int[] argTypes) throws DataAccessException {</span>
+<span class="source-line-no">391</span><span id="line-391">                return jt.update(sql, args, argTypes);</span>
 <span class="source-line-no">392</span><span id="line-392">        }</span>
-<span class="source-line-no">393</span><span id="line-393">        public int[] batchUpdate(String sql, BatchPreparedStatementSetter pss) throws DataAccessException {</span>
-<span class="source-line-no">394</span><span id="line-394">                return jt.batchUpdate(sql, pss);</span>
+<span class="source-line-no">393</span><span id="line-393">        public int update(String sql, Object... args) throws DataAccessException {</span>
+<span class="source-line-no">394</span><span id="line-394">                return jt.update(sql, args);</span>
 <span class="source-line-no">395</span><span id="line-395">        }</span>
-<span class="source-line-no">396</span><span id="line-396">        public int[] batchUpdate(String sql, List&lt;Object[]&gt; batchArgs) throws DataAccessException {</span>
-<span class="source-line-no">397</span><span id="line-397">                return jt.batchUpdate(sql, batchArgs);</span>
+<span class="source-line-no">396</span><span id="line-396">        public int[] batchUpdate(String sql, BatchPreparedStatementSetter pss) throws DataAccessException {</span>
+<span class="source-line-no">397</span><span id="line-397">                return jt.batchUpdate(sql, pss);</span>
 <span class="source-line-no">398</span><span id="line-398">        }</span>
-<span class="source-line-no">399</span><span id="line-399">        /* could supply a list of SqlWithArguments and assume the sql &amp; types are identical for all, but </span>
-<span class="source-line-no">400</span><span id="line-400">         * probably safer just to leave this </span>
-<span class="source-line-no">401</span><span id="line-401">        public int[] batchUpdate(List&lt;SqlWithArguments&gt; batchSqlWithArgs) throws DataAccessException {</span>
-<span class="source-line-no">402</span><span id="line-402">                return jt.batchUpdate(sql, batchArgs, argTypes);</span>
-<span class="source-line-no">403</span><span id="line-403">        }</span>
-<span class="source-line-no">404</span><span id="line-404">        */</span>
-<span class="source-line-no">405</span><span id="line-405">        public int[] batchUpdate(String sql, List&lt;Object[]&gt; batchArgs, int[] argTypes) throws DataAccessException {</span>
-<span class="source-line-no">406</span><span id="line-406">                return jt.batchUpdate(sql, batchArgs, argTypes);</span>
-<span class="source-line-no">407</span><span id="line-407">        }</span>
-<span class="source-line-no">408</span><span id="line-408">        public &lt;T&gt; int[][] batchUpdate(String sql, Collection&lt;T&gt; batchArgs, int batchSize,</span>
-<span class="source-line-no">409</span><span id="line-409">                        ParameterizedPreparedStatementSetter&lt;T&gt; pss) throws DataAccessException {</span>
-<span class="source-line-no">410</span><span id="line-410">                return jt.batchUpdate(sql, batchArgs, batchSize, pss);</span>
-<span class="source-line-no">411</span><span id="line-411">        }</span>
-<span class="source-line-no">412</span><span id="line-412">        public &lt;T&gt; T execute(CallableStatementCreator csc, CallableStatementCallback&lt;T&gt; action) throws DataAccessException {</span>
-<span class="source-line-no">413</span><span id="line-413">                return jt.execute(csc, action);</span>
+<span class="source-line-no">399</span><span id="line-399">        public int[] batchUpdate(String sql, List&lt;? extends Object[]&gt; batchArgs) throws DataAccessException {</span>
+<span class="source-line-no">400</span><span id="line-400">                return jt.batchUpdate(sql, batchArgs);</span>
+<span class="source-line-no">401</span><span id="line-401">        }</span>
+<span class="source-line-no">402</span><span id="line-402">        /* could supply a list of SqlWithArguments and assume the sql &amp; types are identical for all, but </span>
+<span class="source-line-no">403</span><span id="line-403">         * probably safer just to leave this </span>
+<span class="source-line-no">404</span><span id="line-404">        public int[] batchUpdate(List&lt;SqlWithArguments&gt; batchSqlWithArgs) throws DataAccessException {</span>
+<span class="source-line-no">405</span><span id="line-405">                return jt.batchUpdate(sql, batchArgs, argTypes);</span>
+<span class="source-line-no">406</span><span id="line-406">        }</span>
+<span class="source-line-no">407</span><span id="line-407">        */</span>
+<span class="source-line-no">408</span><span id="line-408">        public int[] batchUpdate(String sql, List&lt;? extends Object[]&gt; batchArgs, int[] argTypes) throws DataAccessException {</span>
+<span class="source-line-no">409</span><span id="line-409">                return jt.batchUpdate(sql, batchArgs, argTypes);</span>
+<span class="source-line-no">410</span><span id="line-410">        }</span>
+<span class="source-line-no">411</span><span id="line-411">        public &lt;T&gt; int[][] batchUpdate(String sql, Collection&lt;T&gt; batchArgs, int batchSize,</span>
+<span class="source-line-no">412</span><span id="line-412">                        ParameterizedPreparedStatementSetter&lt;T&gt; pss) throws DataAccessException {</span>
+<span class="source-line-no">413</span><span id="line-413">                return jt.batchUpdate(sql, batchArgs, batchSize, pss);</span>
 <span class="source-line-no">414</span><span id="line-414">        }</span>
-<span class="source-line-no">415</span><span id="line-415">        public &lt;T&gt; T execute(String callString, CallableStatementCallback&lt;T&gt; action) throws DataAccessException {</span>
-<span class="source-line-no">416</span><span id="line-416">                return jt.execute(callString, action);</span>
+<span class="source-line-no">415</span><span id="line-415">        public &lt;T&gt; T execute(CallableStatementCreator csc, CallableStatementCallback&lt;T&gt; action) throws DataAccessException {</span>
+<span class="source-line-no">416</span><span id="line-416">                return jt.execute(csc, action);</span>
 <span class="source-line-no">417</span><span id="line-417">        }</span>
-<span class="source-line-no">418</span><span id="line-418">        public Map&lt;String, Object&gt; call(CallableStatementCreator csc, List&lt;SqlParameter&gt; declaredParameters)</span>
-<span class="source-line-no">419</span><span id="line-419">                        throws DataAccessException {</span>
-<span class="source-line-no">420</span><span id="line-420">                return jt.call(csc, declaredParameters);</span>
-<span class="source-line-no">421</span><span id="line-421">        }</span>
-<span class="source-line-no">422</span><span id="line-422">        </span>
-<span class="source-line-no">423</span><span id="line-423">}</span>
+<span class="source-line-no">418</span><span id="line-418">        public &lt;T&gt; T execute(String callString, CallableStatementCallback&lt;T&gt; action) throws DataAccessException {</span>
+<span class="source-line-no">419</span><span id="line-419">                return jt.execute(callString, action);</span>
+<span class="source-line-no">420</span><span id="line-420">        }</span>
+<span class="source-line-no">421</span><span id="line-421">        public Map&lt;String, Object&gt; call(CallableStatementCreator csc, List&lt;SqlParameter&gt; declaredParameters)</span>
+<span class="source-line-no">422</span><span id="line-422">                        throws DataAccessException {</span>
+<span class="source-line-no">423</span><span id="line-423">                return jt.call(csc, declaredParameters);</span>
+<span class="source-line-no">424</span><span id="line-424">        }</span>
+<span class="source-line-no">425</span><span id="line-425">        </span>
+<span class="source-line-no">426</span><span id="line-426">        @Override</span>
+<span class="source-line-no">427</span><span id="line-427">        public &lt;T&gt; Stream&lt;T&gt; queryForStream(String sql, RowMapper&lt;T&gt; rowMapper) throws DataAccessException {</span>
+<span class="source-line-no">428</span><span id="line-428">                sql = getSelectFromSql(sql, rowMapper);</span>
+<span class="source-line-no">429</span><span id="line-429">                return jt.queryForStream(sql, rowMapper);</span>
+<span class="source-line-no">430</span><span id="line-430">        }</span>
+<span class="source-line-no">431</span><span id="line-431"></span>
+<span class="source-line-no">432</span><span id="line-432">        @Override</span>
+<span class="source-line-no">433</span><span id="line-433">        public &lt;T&gt; Stream&lt;T&gt; queryForStream(PreparedStatementCreator psc, @Nullable PreparedStatementSetter pss,</span>
+<span class="source-line-no">434</span><span id="line-434">                        RowMapper&lt;T&gt; rowMapper) throws DataAccessException {</span>
+<span class="source-line-no">435</span><span id="line-435">                return jt.queryForStream(psc, pss, rowMapper);</span>
+<span class="source-line-no">436</span><span id="line-436">        }</span>
+<span class="source-line-no">437</span><span id="line-437"></span>
+<span class="source-line-no">438</span><span id="line-438">        @Override</span>
+<span class="source-line-no">439</span><span id="line-439">        public &lt;T&gt; Stream&lt;T&gt; queryForStream(PreparedStatementCreator psc, RowMapper&lt;T&gt; rowMapper)</span>
+<span class="source-line-no">440</span><span id="line-440">                        throws DataAccessException {</span>
+<span class="source-line-no">441</span><span id="line-441">                return jt.queryForStream(psc, rowMapper);</span>
+<span class="source-line-no">442</span><span id="line-442">        }</span>
+<span class="source-line-no">443</span><span id="line-443"></span>
+<span class="source-line-no">444</span><span id="line-444">        @Override</span>
+<span class="source-line-no">445</span><span id="line-445">        public &lt;T&gt; Stream&lt;T&gt; queryForStream(String sql, @Nullable PreparedStatementSetter pss, RowMapper&lt;T&gt; rowMapper)</span>
+<span class="source-line-no">446</span><span id="line-446">                        throws DataAccessException {</span>
+<span class="source-line-no">447</span><span id="line-447">                sql = getSelectFromSql(sql, rowMapper);</span>
+<span class="source-line-no">448</span><span id="line-448">                return jt.queryForStream(sql, pss, rowMapper);</span>
+<span class="source-line-no">449</span><span id="line-449">        }</span>
+<span class="source-line-no">450</span><span id="line-450"></span>
+<span class="source-line-no">451</span><span id="line-451">        @Override</span>
+<span class="source-line-no">452</span><span id="line-452">        public &lt;T&gt; Stream&lt;T&gt; queryForStream(String sql, RowMapper&lt;T&gt; rowMapper, @Nullable Object @Nullable... args)</span>
+<span class="source-line-no">453</span><span id="line-453">                        throws DataAccessException {</span>
+<span class="source-line-no">454</span><span id="line-454">                sql = getSelectFromSql(sql, rowMapper);</span>
+<span class="source-line-no">455</span><span id="line-455">                return jt.queryForStream(sql, rowMapper, args);</span>
+<span class="source-line-no">456</span><span id="line-456">        }</span>
+<span class="source-line-no">457</span><span id="line-457"></span>
+<span class="source-line-no">458</span><span id="line-458">        /** Calls {@link JdbcTemplate#queryForStream(String, PreparedStatementSetter, RowMapper)}, </span>
+<span class="source-line-no">459</span><span id="line-459">         * with a {@link ArgumentTypePreparedStatementSetter} for the arguments ( there's no queryForStream method that takes args and argTypes ).</span>
+<span class="source-line-no">460</span><span id="line-460">         * As with the other queryForStream methods, the stream needs to be closed by the caller. </span>
+<span class="source-line-no">461</span><span id="line-461">         * @see JdbcTemplate#queryForStream(String, PreparedStatementSetter, RowMapper) */ </span>
+<span class="source-line-no">462</span><span id="line-462">        public &lt;T&gt; Stream&lt;T&gt; queryForStream(SqlWithArguments sqlWithArgs, RowMapper&lt;T&gt; rowMapper)</span>
+<span class="source-line-no">463</span><span id="line-463">                        throws DataAccessException {</span>
+<span class="source-line-no">464</span><span id="line-464">                String sql = getSelectFromSql(sqlWithArgs.getSql(), rowMapper);</span>
+<span class="source-line-no">465</span><span id="line-465">                return jt.queryForStream(sql, </span>
+<span class="source-line-no">466</span><span id="line-466">                        new ArgumentTypePreparedStatementSetter(sqlWithArgs.getArgs(), sqlWithArgs.getArgTypes()), rowMapper);</span>
+<span class="source-line-no">467</span><span id="line-467">        }</span>
+<span class="source-line-no">468</span><span id="line-468"></span>
+<span class="source-line-no">469</span><span id="line-469">        @Override</span>
+<span class="source-line-no">470</span><span id="line-470">        public int[] batchUpdate(PreparedStatementCreator psc, BatchPreparedStatementSetter pss,</span>
+<span class="source-line-no">471</span><span id="line-471">                        KeyHolder generatedKeyHolder) throws DataAccessException {</span>
+<span class="source-line-no">472</span><span id="line-472">                return jt.batchUpdate(psc, pss, generatedKeyHolder);</span>
+<span class="source-line-no">473</span><span id="line-473">        }</span>
+<span class="source-line-no">474</span><span id="line-474">        </span>
+<span class="source-line-no">475</span><span id="line-475">}</span>
 
 
 

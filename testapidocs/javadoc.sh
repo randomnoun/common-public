@@ -1,0 +1,1 @@
+/opt/java/openjdk/bin/javadoc -J-Duser.language= -J-Duser.country= @options @argfile
